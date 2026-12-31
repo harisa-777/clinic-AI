@@ -1,7 +1,7 @@
 # AGENTS.md – notes for AI coding agents
 
 ## Context
-CCP project C04: clinic appointment planner. Solo developer. See `DECISIONS.md` for all decisions.
+CCP project C04: clinic appointment planner. developer. See `DECISIONS.md` for all decisions.
 
 ## Rules
 - **Keep it simple.** No extra features or advanced techniques unless the developer asks.
