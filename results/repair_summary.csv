@@ -1,0 +1,5 @@
+strategy,missed,moves,minutes_shifted,nodes,solve_time_ms
+astar_repair,4.44,0.22,4.44,1860.67,16.75
+no_repair,4.78,0.0,0.0,0.0,0.0
+scratch_cpsat,4.44,28.56,667.78,31633.33,1657.49
+ucs_repair,4.44,0.22,4.44,727313.11,3313.14

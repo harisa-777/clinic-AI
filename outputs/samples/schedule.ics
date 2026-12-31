@@ -1,0 +1,628 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Smart Queue & Appointment Planner//CCP-C04//EN
+BEGIN:VEVENT
+SUMMARY:[P3] Amna Mirza — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T091500
+DTEND:20261230T093000
+UID:P-015-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-015\nPatient: Amna Mirza\nPriority: 3\nDoctor: Dr. 
+ Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Usman Malik — General Consult (Dr. Ayesha)
+DTSTART:20261230T094500
+DTEND:20261230T100500
+UID:P-046-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-046\nPatient: Usman Malik\nPriority: 1\nDoctor: Dr.
+  Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Usman Malik — General Consult (Dr. Ayesha)
+DTSTART:20261230T100500
+DTEND:20261230T102500
+UID:P-026-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-026\nPatient: Usman Malik\nPriority: 1\nDoctor: Dr.
+  Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Fatima Iqbal — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T102500
+DTEND:20261230T104000
+UID:P-067-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-067\nPatient: Fatima Iqbal\nPriority: 3\nDoctor: Dr
+ . Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Fatima Iqbal — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T104000
+DTEND:20261230T105500
+UID:P-047-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-047\nPatient: Fatima Iqbal\nPriority: 3\nDoctor: Dr
+ . Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Noor Siddiqui — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T105500
+DTEND:20261230T111000
+UID:P-011-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-011\nPatient: Noor Siddiqui\nPriority: 1\nDoctor: D
+ r. Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Omar Khan — General Consult (Dr. Ayesha)
+DTSTART:20261230T113000
+DTEND:20261230T115000
+UID:P-022-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-022\nPatient: Omar Khan\nPriority: 2\nDoctor: Dr. A
+ yesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Fatima Iqbal — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T115000
+DTEND:20261230T120500
+UID:P-027-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-027\nPatient: Fatima Iqbal\nPriority: 3\nDoctor: Dr
+ . Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Zainab Raza — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T120500
+DTEND:20261230T122000
+UID:P-063-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-063\nPatient: Zainab Raza\nPriority: 3\nDoctor: Dr.
+  Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Fatima Iqbal — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T123500
+DTEND:20261230T125000
+UID:P-007-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-007\nPatient: Fatima Iqbal\nPriority: 3\nDoctor: Dr
+ . Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Kamran Chaudhry — General Consult (Dr. Ayesha)
+DTSTART:20261230T125000
+DTEND:20261230T131000
+UID:P-078-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-078\nPatient: Kamran Chaudhry\nPriority: 2\nDoctor:
+  Dr. Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Zainab Raza — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T131500
+DTEND:20261230T133000
+UID:P-023-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-023\nPatient: Zainab Raza\nPriority: 3\nDoctor: Dr.
+  Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Rabia Ahmed — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T133000
+DTEND:20261230T134500
+UID:P-059-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-059\nPatient: Rabia Ahmed\nPriority: 3\nDoctor: Dr.
+  Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Amna Mirza — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T134500
+DTEND:20261230T140000
+UID:P-075-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-075\nPatient: Amna Mirza\nPriority: 3\nDoctor: Dr. 
+ Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Saad Hussain — General Consult (Dr. Ayesha)
+DTSTART:20261230T141500
+DTEND:20261230T143500
+UID:P-034-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-034\nPatient: Saad Hussain\nPriority: 2\nDoctor: Dr
+ . Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Saad Hussain — General Consult (Dr. Ayesha)
+DTSTART:20261230T143500
+DTEND:20261230T145500
+UID:P-074-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-074\nPatient: Saad Hussain\nPriority: 2\nDoctor: Dr
+ . Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Amna Mirza — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T145500
+DTEND:20261230T151000
+UID:P-055-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-055\nPatient: Amna Mirza\nPriority: 3\nDoctor: Dr. 
+ Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Hamza Shah — General Consult (Dr. Ayesha)
+DTSTART:20261230T151500
+DTEND:20261230T153500
+UID:P-070-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-070\nPatient: Hamza Shah\nPriority: 2\nDoctor: Dr. 
+ Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Noor Siddiqui — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T153500
+DTEND:20261230T155000
+UID:P-071-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-071\nPatient: Noor Siddiqui\nPriority: 1\nDoctor: D
+ r. Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Zainab Raza — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T155000
+DTEND:20261230T160500
+UID:P-003-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-003\nPatient: Zainab Raza\nPriority: 3\nDoctor: Dr.
+  Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Hamza Shah — General Consult (Dr. Ayesha)
+DTSTART:20261230T160500
+DTEND:20261230T162500
+UID:P-010-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-010\nPatient: Hamza Shah\nPriority: 2\nDoctor: Dr. 
+ Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Amna Mirza — Follow-up Check (Dr. Ayesha)
+DTSTART:20261230T162500
+DTEND:20261230T164000
+UID:P-035-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-035\nPatient: Amna Mirza\nPriority: 3\nDoctor: Dr. 
+ Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Hamza Shah — General Consult (Dr. Ayesha)
+DTSTART:20261230T164000
+DTEND:20261230T170000
+UID:P-030-D1@smart-queue-planner.local
+DESCRIPTION:Request: P-030\nPatient: Hamza Shah\nPriority: 2\nDoctor: Dr. 
+ Ayesha (D1\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Tariq Khan — Dental Check (Dr. Tariq)
+DTSTART:20261230T091500
+DTEND:20261230T094000
+UID:P-012-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-012\nPatient: Tariq Khan\nPriority: 3\nDoctor: Dr. 
+ Tariq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Tariq Khan — Dental Check (Dr. Tariq)
+DTSTART:20261230T104500
+DTEND:20261230T111000
+UID:P-072-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-072\nPatient: Tariq Khan\nPriority: 3\nDoctor: Dr. 
+ Tariq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Hassan Chaudhry — Dental Check (Dr. Tariq)
+DTSTART:20261230T111000
+DTEND:20261230T113500
+UID:P-028-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-028\nPatient: Hassan Chaudhry\nPriority: 3\nDoctor:
+  Dr. Tariq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Bilal Hussain — Dental Check (Dr. Tariq)
+DTSTART:20261230T122000
+DTEND:20261230T124500
+UID:P-024-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-024\nPatient: Bilal Hussain\nPriority: 3\nDoctor: D
+ r. Tariq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Bilal Hussain — Dental Check (Dr. Tariq)
+DTSTART:20261230T125500
+DTEND:20261230T132000
+UID:P-044-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-044\nPatient: Bilal Hussain\nPriority: 3\nDoctor: D
+ r. Tariq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Bilal Hussain — Dental Check (Dr. Tariq)
+DTSTART:20261230T132000
+DTEND:20261230T134500
+UID:P-064-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-064\nPatient: Bilal Hussain\nPriority: 3\nDoctor: D
+ r. Tariq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Ali Shah — Dental Check (Dr. Tariq)
+DTSTART:20261230T134500
+DTEND:20261230T141000
+UID:P-020-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-020\nPatient: Ali Shah\nPriority: 3\nDoctor: Dr. Ta
+ riq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Ali Shah — Dental Check (Dr. Tariq)
+DTSTART:20261230T141000
+DTEND:20261230T143500
+UID:P-040-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-040\nPatient: Ali Shah\nPriority: 3\nDoctor: Dr. Ta
+ riq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Ali Shah — Dental Check (Dr. Tariq)
+DTSTART:20261230T144000
+DTEND:20261230T150500
+UID:P-060-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-060\nPatient: Ali Shah\nPriority: 3\nDoctor: Dr. Ta
+ riq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Raza Malik — Dental Check (Dr. Tariq)
+DTSTART:20261230T160000
+DTEND:20261230T162500
+UID:P-056-D2@smart-queue-planner.local
+DESCRIPTION:Request: P-056\nPatient: Raza Malik\nPriority: 1\nDoctor: Dr. 
+ Tariq (D2\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Hina Raza — Lab Test (Dr. Sana)
+DTSTART:20261230T090500
+DTEND:20261230T092000
+UID:P-033-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-033\nPatient: Hina Raza\nPriority: 3\nDoctor: Dr. S
+ ana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Mariam Ahmed — Lab Test (Dr. Sana)
+DTSTART:20261230T094500
+DTEND:20261230T100000
+UID:P-049-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-049\nPatient: Mariam Ahmed\nPriority: 3\nDoctor: Dr
+ . Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Hina Raza — Lab Test (Dr. Sana)
+DTSTART:20261230T100500
+DTEND:20261230T102000
+UID:P-013-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-013\nPatient: Hina Raza\nPriority: 3\nDoctor: Dr. S
+ ana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Ayesha Mirza — Lab Test (Dr. Sana)
+DTSTART:20261230T102500
+DTEND:20261230T104000
+UID:P-065-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-065\nPatient: Ayesha Mirza\nPriority: 3\nDoctor: Dr
+ . Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Mariam Ahmed — Lab Test (Dr. Sana)
+DTSTART:20261230T104500
+DTEND:20261230T110000
+UID:P-029-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-029\nPatient: Mariam Ahmed\nPriority: 3\nDoctor: Dr
+ . Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Ayesha Mirza — Lab Test (Dr. Sana)
+DTSTART:20261230T112500
+DTEND:20261230T114000
+UID:P-045-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-045\nPatient: Ayesha Mirza\nPriority: 3\nDoctor: Dr
+ . Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Mariam Ahmed — Lab Test (Dr. Sana)
+DTSTART:20261230T114500
+DTEND:20261230T120000
+UID:P-009-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-009\nPatient: Mariam Ahmed\nPriority: 3\nDoctor: Dr
+ . Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Sara Siddiqui — Lab Test (Dr. Sana)
+DTSTART:20261230T120500
+DTEND:20261230T122000
+UID:P-061-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-061\nPatient: Sara Siddiqui\nPriority: 1\nDoctor: D
+ r. Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Ayesha Mirza — Lab Test (Dr. Sana)
+DTSTART:20261230T122500
+DTEND:20261230T124000
+UID:P-025-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-025\nPatient: Ayesha Mirza\nPriority: 3\nDoctor: Dr
+ . Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Nadia Iqbal — Lab Test (Dr. Sana)
+DTSTART:20261230T124500
+DTEND:20261230T130000
+UID:P-077-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-077\nPatient: Nadia Iqbal\nPriority: 3\nDoctor: Dr.
+  Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Sara Siddiqui — Lab Test (Dr. Sana)
+DTSTART:20261230T130500
+DTEND:20261230T132000
+UID:P-041-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-041\nPatient: Sara Siddiqui\nPriority: 1\nDoctor: D
+ r. Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Ayesha Mirza — Lab Test (Dr. Sana)
+DTSTART:20261230T132500
+DTEND:20261230T134000
+UID:P-005-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-005\nPatient: Ayesha Mirza\nPriority: 3\nDoctor: Dr
+ . Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Nadia Iqbal — Lab Test (Dr. Sana)
+DTSTART:20261230T134500
+DTEND:20261230T140000
+UID:P-057-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-057\nPatient: Nadia Iqbal\nPriority: 3\nDoctor: Dr.
+  Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Sara Siddiqui — Lab Test (Dr. Sana)
+DTSTART:20261230T140500
+DTEND:20261230T142000
+UID:P-021-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-021\nPatient: Sara Siddiqui\nPriority: 1\nDoctor: D
+ r. Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Hina Raza — Lab Test (Dr. Sana)
+DTSTART:20261230T142500
+DTEND:20261230T144000
+UID:P-073-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-073\nPatient: Hina Raza\nPriority: 3\nDoctor: Dr. S
+ ana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Nadia Iqbal — Lab Test (Dr. Sana)
+DTSTART:20261230T144500
+DTEND:20261230T150000
+UID:P-037-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-037\nPatient: Nadia Iqbal\nPriority: 3\nDoctor: Dr.
+  Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Sara Siddiqui — Lab Test (Dr. Sana)
+DTSTART:20261230T150500
+DTEND:20261230T152000
+UID:P-001-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-001\nPatient: Sara Siddiqui\nPriority: 1\nDoctor: D
+ r. Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Hina Raza — Lab Test (Dr. Sana)
+DTSTART:20261230T152500
+DTEND:20261230T154000
+UID:P-053-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-053\nPatient: Hina Raza\nPriority: 3\nDoctor: Dr. S
+ ana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Nadia Iqbal — Lab Test (Dr. Sana)
+DTSTART:20261230T154500
+DTEND:20261230T160000
+UID:P-017-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-017\nPatient: Nadia Iqbal\nPriority: 3\nDoctor: Dr.
+  Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Mariam Ahmed — Lab Test (Dr. Sana)
+DTSTART:20261230T160500
+DTEND:20261230T162000
+UID:P-069-D3@smart-queue-planner.local
+DESCRIPTION:Request: P-069\nPatient: Mariam Ahmed\nPriority: 3\nDoctor: Dr
+ . Sana (D3\, skill=lab)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Usman Malik — General Consult (Dr. Kamran)
+DTSTART:20261230T093000
+DTEND:20261230T095000
+UID:P-066-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-066\nPatient: Usman Malik\nPriority: 1\nDoctor: Dr.
+  Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Noor Siddiqui — Follow-up Check (Dr. Kamran)
+DTSTART:20261230T095500
+DTEND:20261230T101000
+UID:P-031-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-031\nPatient: Noor Siddiqui\nPriority: 1\nDoctor: D
+ r. Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Usman Malik — General Consult (Dr. Kamran)
+DTSTART:20261230T101500
+DTEND:20261230T103500
+UID:P-006-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-006\nPatient: Usman Malik\nPriority: 1\nDoctor: Dr.
+  Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Omar Khan — General Consult (Dr. Kamran)
+DTSTART:20261230T110000
+DTEND:20261230T112000
+UID:P-062-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-062\nPatient: Omar Khan\nPriority: 2\nDoctor: Dr. K
+ amran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Omar Khan — General Consult (Dr. Kamran)
+DTSTART:20261230T112000
+DTEND:20261230T114000
+UID:P-042-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-042\nPatient: Omar Khan\nPriority: 2\nDoctor: Dr. K
+ amran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Omar Khan — General Consult (Dr. Kamran)
+DTSTART:20261230T121000
+DTEND:20261230T123000
+UID:P-002-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-002\nPatient: Omar Khan\nPriority: 2\nDoctor: Dr. K
+ amran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Kamran Chaudhry — General Consult (Dr. Kamran)
+DTSTART:20261230T123000
+DTEND:20261230T125000
+UID:P-058-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-058\nPatient: Kamran Chaudhry\nPriority: 2\nDoctor:
+  Dr. Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Kamran Chaudhry — General Consult (Dr. Kamran)
+DTSTART:20261230T130000
+DTEND:20261230T132000
+UID:P-018-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-018\nPatient: Kamran Chaudhry\nPriority: 2\nDoctor:
+  Dr. Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Kamran Chaudhry — General Consult (Dr. Kamran)
+DTSTART:20261230T132000
+DTEND:20261230T134000
+UID:P-038-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-038\nPatient: Kamran Chaudhry\nPriority: 2\nDoctor:
+  Dr. Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Zainab Raza — Follow-up Check (Dr. Kamran)
+DTSTART:20261230T134000
+DTEND:20261230T135500
+UID:P-043-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-043\nPatient: Zainab Raza\nPriority: 3\nDoctor: Dr.
+  Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Rabia Ahmed — Follow-up Check (Dr. Kamran)
+DTSTART:20261230T135500
+DTEND:20261230T141000
+UID:P-039-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-039\nPatient: Rabia Ahmed\nPriority: 3\nDoctor: Dr.
+  Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Saad Hussain — General Consult (Dr. Kamran)
+DTSTART:20261230T141000
+DTEND:20261230T143000
+UID:P-054-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-054\nPatient: Saad Hussain\nPriority: 2\nDoctor: Dr
+ . Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Saad Hussain — General Consult (Dr. Kamran)
+DTSTART:20261230T143000
+DTEND:20261230T145000
+UID:P-014-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-014\nPatient: Saad Hussain\nPriority: 2\nDoctor: Dr
+ . Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Rabia Ahmed — Follow-up Check (Dr. Kamran)
+DTSTART:20261230T145500
+DTEND:20261230T151000
+UID:P-019-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-019\nPatient: Rabia Ahmed\nPriority: 3\nDoctor: Dr.
+  Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P2] Hamza Shah — General Consult (Dr. Kamran)
+DTSTART:20261230T153000
+DTEND:20261230T155000
+UID:P-050-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-050\nPatient: Hamza Shah\nPriority: 2\nDoctor: Dr. 
+ Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Noor Siddiqui — Follow-up Check (Dr. Kamran)
+DTSTART:20261230T161500
+DTEND:20261230T163000
+UID:P-051-D4@smart-queue-planner.local
+DESCRIPTION:Request: P-051\nPatient: Noor Siddiqui\nPriority: 1\nDoctor: D
+ r. Kamran (D4\, skill=general)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Raza Malik — Dental Check (Dr. Nadia)
+DTSTART:20261230T092000
+DTEND:20261230T094500
+UID:P-076-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-076\nPatient: Raza Malik\nPriority: 1\nDoctor: Dr. 
+ Nadia (D5\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Tariq Khan — Dental Check (Dr. Nadia)
+DTSTART:20261230T094500
+DTEND:20261230T101000
+UID:P-032-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-032\nPatient: Tariq Khan\nPriority: 3\nDoctor: Dr. 
+ Nadia (D5\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Tariq Khan — Dental Check (Dr. Nadia)
+DTSTART:20261230T101000
+DTEND:20261230T103500
+UID:P-052-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-052\nPatient: Tariq Khan\nPriority: 3\nDoctor: Dr. 
+ Nadia (D5\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Hassan Chaudhry — Dental Check (Dr. Nadia)
+DTSTART:20261230T103500
+DTEND:20261230T110000
+UID:P-008-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-008\nPatient: Hassan Chaudhry\nPriority: 3\nDoctor:
+  Dr. Nadia (D5\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Hassan Chaudhry — Dental Check (Dr. Nadia)
+DTSTART:20261230T113000
+DTEND:20261230T115500
+UID:P-048-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-048\nPatient: Hassan Chaudhry\nPriority: 3\nDoctor:
+  Dr. Nadia (D5\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Hassan Chaudhry — Dental Check (Dr. Nadia)
+DTSTART:20261230T120000
+DTEND:20261230T122500
+UID:P-068-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-068\nPatient: Hassan Chaudhry\nPriority: 3\nDoctor:
+  Dr. Nadia (D5\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P3] Bilal Hussain — Dental Check (Dr. Nadia)
+DTSTART:20261230T122500
+DTEND:20261230T125000
+UID:P-004-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-004\nPatient: Bilal Hussain\nPriority: 3\nDoctor: D
+ r. Nadia (D5\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Raza Malik — Dental Check (Dr. Nadia)
+DTSTART:20261230T150000
+DTEND:20261230T152500
+UID:P-016-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-016\nPatient: Raza Malik\nPriority: 1\nDoctor: Dr. 
+ Nadia (D5\, skill=dental)
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:[P1] Raza Malik — Dental Check (Dr. Nadia)
+DTSTART:20261230T153000
+DTEND:20261230T155500
+UID:P-036-D5@smart-queue-planner.local
+DESCRIPTION:Request: P-036\nPatient: Raza Malik\nPriority: 1\nDoctor: Dr. 
+ Nadia (D5\, skill=dental)
+END:VEVENT
+END:VCALENDAR

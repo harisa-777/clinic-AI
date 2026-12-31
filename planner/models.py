@@ -1,0 +1,102 @@
+"""Core data models and 5-minute slot time helpers."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Any
+
+DAY_START = 0  # 09:00 = 0 minutes
+DAY_END = 480  # 17:00 = 480 minutes (8 hours)
+SLOT_MINUTES = 5
+
+
+def minutes_to_hhmm(minutes: int) -> str:
+    """Convert minutes from 09:00 into 24-hour HH:MM string."""
+    total = 9 * 60 + minutes
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def minutes_to_ampm(minutes: int) -> str:
+    """Convert minutes from 09:00 into 12-hour HH:MM AM/PM string."""
+    total = 9 * 60 + minutes
+    h24 = (total // 60) % 24
+    mins = total % 60
+    suffix = "AM" if h24 < 12 else "PM"
+    h12 = 12 if h24 % 12 == 0 else h24 % 12
+    return f"{h12:02d}:{mins:02d} {suffix}"
+
+
+def hhmm_to_minutes(hhmm: str) -> int:
+    """Convert HH:MM string into minutes from 09:00."""
+    hours_str, mins_str = hhmm.strip().split(":")
+    return (int(hours_str) * 60 + int(mins_str)) - 9 * 60
+
+
+@dataclass
+class Doctor:
+    id: str
+    name: str
+    skill: str
+    shift_start: int = DAY_START
+    shift_end: int = DAY_END
+
+
+@dataclass
+class Request:
+    id: str
+    patient_name: str
+    service: str
+    duration: int
+    skill_needed: str
+    earliest: int
+    latest: int
+    priority: int  # 1 = urgent, 2 = elderly/priority, 3 = standard
+    arrival: int
+
+
+@dataclass
+class Appointment:
+    request_id: str
+    doctor_id: str
+    start: int
+    end: int
+
+
+@dataclass
+class Schedule:
+    appointments: list[Appointment] = field(default_factory=list)
+    waitlist: list[str] = field(default_factory=list)
+    solve_time_ms: float = 0.0
+    nodes_expanded: int = 0
+    method: str = ""
+
+    def assigned_map(self) -> dict[str, Appointment]:
+        return {appt.request_id: appt for appt in self.appointments}
+
+
+@dataclass
+class Event:
+    type: str  # "cancel", "walk_in", "doctor_away"
+    payload: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class Scenario:
+    name: str
+    shift: str
+    size: str
+    doctors: list[Doctor]
+    requests: list[Request]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Scenario:
+        return cls(
+            name=data["name"],
+            shift=str(data.get("shift", "full_day")),
+            size=str(data.get("size", "medium")),
+            doctors=[Doctor(**d) for d in data["doctors"]],
+            requests=[Request(**r) for r in data["requests"]],
+        )
