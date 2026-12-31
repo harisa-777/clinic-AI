@@ -1,4 +1,4 @@
-"""Core data models and 5-minute slot time helpers."""
+"""Core data models, shared scheduling constants, and 5-minute slot time helpers."""
 
 from __future__ import annotations
 
@@ -8,6 +8,18 @@ from typing import Any
 DAY_START = 0  # 09:00 = 0 minutes
 DAY_END = 480  # 17:00 = 480 minutes (8 hours)
 SLOT_MINUTES = 5
+
+# Shared objective weights & labels (single source of truth across solvers, metrics, and UI)
+PRIORITY_WEIGHTS: dict[int, int] = {1: 6, 2: 3, 3: 1}
+UNSERVED_PENALTY: dict[int, int] = {1: 20000, 2: 13000, 3: 10000}
+MOVE_PENALTY = 120
+
+PRIORITY_LABELS: dict[int, str] = {1: "Emergency", 2: "Priority", 3: "Standard"}
+SKILL_LABELS: dict[str, str] = {
+    "general": "General Medicine",
+    "dental": "Dentistry",
+    "lab": "Laboratory",
+}
 
 
 def minutes_to_hhmm(minutes: int) -> str:
@@ -50,7 +62,7 @@ class Request:
     skill_needed: str
     earliest: int
     latest: int
-    priority: int  # 1 = urgent, 2 = elderly/priority, 3 = standard
+    priority: int  # 1 = emergency, 2 = priority, 3 = standard
     arrival: int
 
 

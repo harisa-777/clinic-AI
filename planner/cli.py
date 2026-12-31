@@ -11,8 +11,8 @@ from rich.console import Console
 from rich.table import Table
 
 from planner import db
-from planner.agent import apply_or_stage_decision, approve_pending, handle_event
-from planner.datasets import SHIFTS, dataset_path, list_dataset_keys, load_scenario
+from planner.agent import commit_decision, handle_event
+from planner.datasets import load_scenario
 from planner.fcfs import solve_fcfs
 from planner.metrics import compute_metrics
 from planner.models import Event, Request, Scenario, Schedule, minutes_to_hhmm
@@ -27,13 +27,8 @@ def _print_schedule(schedule: Schedule, scenario: Scenario) -> None:
     doc_map = {d.id: d for d in scenario.doctors}
 
     table = Table(title=f"Schedule ({schedule.method}) — {scenario.name}")
-    table.add_column("Req")
-    table.add_column("Patient")
-    table.add_column("Priority")
-    table.add_column("Service")
-    table.add_column("Doctor")
-    table.add_column("Time")
-    table.add_column("Wait (m)")
+    for col in ("Req", "Patient", "Priority", "Service", "Doctor", "Time", "Wait (m)"):
+        table.add_column(col)
 
     for appt in sorted(schedule.appointments, key=lambda a: (a.start, a.doctor_id)):
         req = req_map[appt.request_id]
@@ -49,12 +44,12 @@ def _print_schedule(schedule: Schedule, scenario: Scenario) -> None:
         )
     console.print(table)
 
-    summary = compute_metrics(schedule, scenario.requests)
+    m = compute_metrics(schedule, scenario.requests)
     console.print(
-        f"Served: [bold]{summary.served}/{summary.total_requests}[/bold] | "
-        f"Missed: [bold]{summary.missed}[/bold] (urgent: {summary.urgent_missed}) | "
-        f"Avg wait: [bold]{summary.avg_wait_min}m[/bold] (urgent: {summary.urgent_avg_wait_min}m) | "
-        f"Time: {summary.solve_time_ms}ms"
+        f"Served: [bold]{m.served}/{m.total_requests}[/bold] | "
+        f"Missed: [bold]{m.missed}[/bold] (urgent: {m.urgent_missed}) | "
+        f"Avg wait: [bold]{m.avg_wait_min}m[/bold] (urgent: {m.urgent_avg_wait_min}m) | "
+        f"Time: {m.solve_time_ms}ms"
     )
 
 
@@ -71,39 +66,6 @@ def run_solver(method: str, scenario: Scenario, time_limit_s: float = 10.0) -> S
 
         return solve_cpsat(scenario.doctors, scenario.requests, time_limit_s=time_limit_s)
     raise typer.BadParameter(f"Unknown method '{method}'. Choose fcfs, backtrack, or cpsat.")
-
-
-@app.command("datasets")
-def list_datasets_cmd() -> None:
-    """List the 9 pre-built synthetic clinic datasets (3 shifts x 3 sizes)."""
-    table = Table(title="Available Clinic Datasets (data/samples/)")
-    table.add_column("Dataset")
-    table.add_column("Shift")
-    table.add_column("Size")
-    table.add_column("Doctors")
-    table.add_column("Requests")
-    for sh, sz, p in list_dataset_keys():
-        scen = load_scenario(p)
-        table.add_row(scen.name, str(SHIFTS[sh]["label"]), sz, str(len(scen.doctors)), str(len(scen.requests)))
-    console.print(table)
-
-
-@app.command()
-def load(
-    shift: str = typer.Option("full_day", "--shift", help="Shift: morning, half_day, or full_day."),
-    size: str = typer.Option("medium", "--size", help="Size: small, medium, or large."),
-    db_path: Path = typer.Option(db.DEFAULT_DB_PATH, "--db", help="SQLite database file."),
-) -> None:
-    """Load one of the 9 static datasets into SQLite and solve its initial schedule."""
-    path = dataset_path(shift, size)
-    scenario = load_scenario(path)
-    schedule = run_solver("cpsat", scenario, time_limit_s=4.0)
-    db.init_scenario(scenario, db_path=db_path)
-    db.save_schedule(schedule, note=f"load:{scenario.name}", db_path=db_path, scenario=scenario)
-    console.print(
-        f"[green]Loaded[/green] {scenario.name} into {db_path}: "
-        f"{len(schedule.appointments)}/{len(scenario.requests)} scheduled."
-    )
 
 
 @app.command()
@@ -131,33 +93,20 @@ def solve(
 @app.command()
 def cancel(
     request_id: str = typer.Option(..., "--id", help="Patient ID to cancel (e.g. P-001)."),
-    dry_run: bool = typer.Option(False, "--dry-run", help="Stage dry-run diff instead of saving immediately."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Preview diff without modifying SQLite."),
     db_path: Path = typer.Option(db.DEFAULT_DB_PATH, "--db", help="SQLite database file."),
 ) -> None:
-    """Cancel/delete a patient request and run A* repair (saves to SQLite unless --dry-run is set)."""
+    """Cancel a patient request and run A* repair (saves to SQLite unless --dry-run is set)."""
     scenario = db.load_current_scenario(db_path=db_path)
     current = db.load_schedule(db_path=db_path)
     decision = handle_event(scenario, current, Event(type="cancel", payload={"request_id": request_id}))
-    apply_or_stage_decision(decision, approve=not dry_run, db_path=db_path)
+    if not dry_run:
+        commit_decision(decision, db_path=db_path)
 
-    mode_str = "[yellow]DRY-RUN (staged — run `approve` to save)[/yellow]" if dry_run else "[green]SAVED[/green]"
-    console.print(f"Agent strategy: [bold]{decision.strategy}[/bold] | Status: {mode_str}")
+    status = "[yellow]DRY-RUN (not saved)[/yellow]" if dry_run else "[green]SAVED[/green]"
+    console.print(f"Agent strategy: [bold]{decision.strategy}[/bold] | Status: {status}")
     for line in decision.diff_lines:
         console.print(f"  {line}")
-
-
-@app.command()
-def approve(
-    db_path: Path = typer.Option(db.DEFAULT_DB_PATH, "--db", help="SQLite database file."),
-) -> None:
-    """Approve and save the staged dry-run schedule update."""
-    sched = approve_pending(db_path=db_path)
-    if sched is None:
-        console.print("[yellow]No pending dry-run proposal to approve.[/yellow]")
-        return
-    scenario = db.load_current_scenario(db_path=db_path)
-    console.print("[green]Approved and saved schedule update.[/green]")
-    _print_schedule(sched, scenario)
 
 
 @app.command()
@@ -191,20 +140,20 @@ def simulate(
         first_id = schedule.appointments[0].request_id
         steps.append((f"Cancel {first_id}", Event(type="cancel", payload={"request_id": first_id})))
 
+    doc0 = scenario.doctors[0]
     walk_req = Request(
         id="W-001",
         patient_name="Emergency Walk-In",
         service="General Consult",
         duration=20,
-        skill_needed=scenario.doctors[0].skill,
+        skill_needed=doc0.skill,
         earliest=30,
-        latest=min(scenario.doctors[0].shift_end, 120),
+        latest=min(doc0.shift_end, 120),
         priority=1,
         arrival=30,
     )
     steps.append((f"Urgent walk-in {walk_req.id}", Event(type="walk_in", payload={"request": asdict(walk_req)})))
 
-    doc0 = scenario.doctors[0]
     cutoff = max(60, doc0.shift_end - 90)
     steps.append(
         (
@@ -214,17 +163,13 @@ def simulate(
     )
 
     for idx, (desc, ev) in enumerate(steps, start=1):
-        curr_scen = db.load_current_scenario(db_path=db_path)
-        curr_sched = db.load_schedule(db_path=db_path)
-        decision = handle_event(curr_scen, curr_sched, ev)
-        apply_or_stage_decision(decision, approve=True, db_path=db_path)
+        decision = handle_event(db.load_current_scenario(db_path), db.load_schedule(db_path), ev)
+        commit_decision(decision, db_path=db_path)
         console.print(f"\n[cyan]Event {idx}:[/cyan] {desc} -> strategy=[bold]{decision.strategy}[/bold]")
         for line in decision.diff_lines:
             console.print(f"  {line}")
 
-    final_scen = db.load_current_scenario(db_path=db_path)
-    final_sched = db.load_schedule(db_path=db_path)
-    m = compute_metrics(final_sched, final_scen.requests)
+    m = compute_metrics(db.load_schedule(db_path), db.load_current_scenario(db_path).requests)
     console.print(
         f"\n[green]End of simulation:[/green] Served {m.served}/{m.total_requests}, "
         f"Missed {m.missed} (urgent {m.urgent_missed}), Avg wait {m.avg_wait_min}m"
@@ -252,12 +197,9 @@ def benchmark() -> None:
     from planner.benchmark import run_repair_benchmark, run_solver_benchmark
 
     console.print("[cyan]Running solver benchmark across all 9 datasets (3 shifts x 3 sizes)...[/cyan]")
-    s_df = run_solver_benchmark()
-    console.print(s_df.to_string(index=False))
-
+    console.print(run_solver_benchmark().to_string(index=False))
     console.print("\n[cyan]Running repair benchmark across all 9 datasets...[/cyan]")
-    r_df = run_repair_benchmark()
-    console.print(r_df.to_string(index=False))
+    console.print(run_repair_benchmark().to_string(index=False))
     console.print("\n[green]Saved CSVs and charts to results/[/green]")
 
 

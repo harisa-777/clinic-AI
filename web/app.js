@@ -7,6 +7,7 @@ const state = {
   globalQuery: "",
   attnQuery: "",
   labLoaded: false,
+  userPickedDs: false,
 };
 
 const VIEW_TITLES = {
@@ -14,7 +15,6 @@ const VIEW_TITLES = {
   patients: "Patients",
   appointments: "Appointments",
   doctors: "Doctors",
-  departments: "Departments",
   lab: "Algorithm & AI Lab",
 };
 
@@ -51,13 +51,15 @@ async function apiJson(url, method = "GET", body = null) {
   }
   const res = await fetch(url, opts);
   if (!res.ok) {
-    const txt = await res.text();
-    throw new Error(txt || `Request failed (${res.status})`);
+    throw new Error((await res.text()) || `Request failed (${res.status})`);
   }
   return res.json();
 }
 
-/* Smooth SVG Cubic Bezier Hourly Flow Chart */
+function matchesFilter(text, q) {
+  return !q || text.toLowerCase().includes(q);
+}
+
 function renderFlowSvg(points) {
   const box = document.getElementById("flow-chart-box");
   if (!points || points.length === 0) {
@@ -67,21 +69,19 @@ function renderFlowSvg(points) {
 
   const w = 640;
   const h = 210;
-  const padL = 32;
-  const padR = 16;
-  const padT = 18;
-  const padB = 28;
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
+  const pad = { l: 32, r: 16, t: 18, b: 28 };
+  const plotW = w - pad.l - pad.r;
+  const plotH = h - pad.t - pad.b;
+  const baseY = pad.t + plotH;
 
   const maxVal = Math.max(4, ...points.map((p) => p.count)) + 1;
-  const coords = points.map((p, i) => {
-    const x = padL + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW);
-    const y = padT + plotH - (p.count / maxVal) * plotH;
-    return { x, y, label: p.label, count: p.count };
-  });
+  const coords = points.map((p, i) => ({
+    x: pad.l + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW),
+    y: pad.t + plotH - (p.count / maxVal) * plotH,
+    label: p.label,
+    count: p.count,
+  }));
 
-  // Catmull-Rom to Cubic Bezier smoothing
   let pathD = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
   for (let i = 0; i < coords.length - 1; i++) {
     const p0 = coords[Math.max(0, i - 1)];
@@ -89,37 +89,28 @@ function renderFlowSvg(points) {
     const p2 = coords[i + 1];
     const p3 = coords[Math.min(coords.length - 1, i + 2)];
     const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = Math.min(padT + plotH, Math.max(padT, p1.y + (p2.y - p0.y) / 6));
+    const cp1y = Math.min(baseY, Math.max(pad.t, p1.y + (p2.y - p0.y) / 6));
     const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = Math.min(padT + plotH, Math.max(padT, p2.y - (p3.y - p1.y) / 6));
+    const cp2y = Math.min(baseY, Math.max(pad.t, p2.y - (p3.y - p1.y) / 6));
     pathD += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
   }
 
-  const baseY = padT + plotH;
   const areaD = `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY} L ${coords[0].x.toFixed(1)} ${baseY} Z`;
-
-  // Peak marker
-  let peak = coords[0];
-  for (const c of coords) {
-    if (c.count > peak.count) peak = c;
-  }
+  const peak = coords.reduce((best, c) => (c.count > best.count ? c : best), coords[0]);
 
   let gridHtml = "";
-  const ySteps = 4;
-  for (let s = 0; s <= ySteps; s++) {
-    const val = Math.round((maxVal / ySteps) * s);
-    const gy = padT + plotH - (s / ySteps) * plotH;
-    gridHtml += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w - padR}" y2="${gy.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`;
-    gridHtml += `<text x="${padL - 8}" y="${(gy + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10.5">${val}</text>`;
+  for (let s = 0; s <= 4; s++) {
+    const val = Math.round((maxVal / 4) * s);
+    const gy = pad.t + plotH - (s / 4) * plotH;
+    gridHtml += `<line x1="${pad.l}" y1="${gy.toFixed(1)}" x2="${w - pad.r}" y2="${gy.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`;
+    gridHtml += `<text x="${pad.l - 8}" y="${(gy + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10.5">${val}</text>`;
   }
 
-  const labelStride = Math.max(1, Math.ceil(coords.length / 8));
-  let xLabelsHtml = "";
-  coords.forEach((c, idx) => {
-    if (idx % labelStride === 0 || idx === coords.length - 1) {
-      xLabelsHtml += `<text x="${c.x.toFixed(1)}" y="${h - 6}" text-anchor="middle" fill="#94a3b8" font-size="10.5">${esc(c.label)}</text>`;
-    }
-  });
+  const stride = Math.max(1, Math.ceil(coords.length / 8));
+  const xLabels = coords
+    .filter((_, idx) => idx % stride === 0 || idx === coords.length - 1)
+    .map((c) => `<text x="${c.x.toFixed(1)}" y="${h - 6}" text-anchor="middle" fill="#94a3b8" font-size="10.5">${esc(c.label)}</text>`)
+    .join("");
 
   box.innerHTML = `
     <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Hourly appointment load curve">
@@ -134,245 +125,13 @@ function renderFlowSvg(points) {
       <path d="${pathD}" fill="none" stroke="#5b5bd6" stroke-width="2.2" stroke-linecap="round"/>
       <line x1="${peak.x.toFixed(1)}" y1="${peak.y.toFixed(1)}" x2="${peak.x.toFixed(1)}" y2="${baseY}" stroke="#5b5bd6" stroke-width="1.3" stroke-opacity="0.7"/>
       <circle cx="${peak.x.toFixed(1)}" cy="${peak.y.toFixed(1)}" r="4.2" fill="#5b5bd6" stroke="#ffffff" stroke-width="1.5"/>
-      ${xLabelsHtml}
-    </svg>
-  `;
-}
-
-function matchesFilter(text, q) {
-  if (!q) return true;
-  return text.toLowerCase().includes(q);
-}
-
-function renderAll() {
-  const data = state.clinic;
-  if (!data) return;
-
-  // Proposal Banner
-  const banner = document.getElementById("proposal-banner");
-  const listEl = document.getElementById("proposal-list");
-  if (data.pending_proposal) {
-    banner.hidden = false;
-    listEl.innerHTML = data.pending_proposal.lines.map((l) => `<li>${esc(l)}</li>`).join("");
-  } else {
-    banner.hidden = true;
-    listEl.innerHTML = "";
-  }
-
-  // KPIs
-  const k = data.kpis;
-  document.getElementById("kpi-scheduled").textContent = k.scheduled;
-  document.getElementById("kpi-scheduled-sub").textContent = `Out of ${k.total_requests} requests today`;
-  document.getElementById("kpi-open-slots").textContent = k.open_slots;
-  document.getElementById("kpi-open-slots-sub").textContent = `Out of ${k.total_slots} total clinic slots`;
-  document.getElementById("kpi-doctors").textContent = k.doctors_on_duty;
-  document.getElementById("kpi-urgent").textContent = k.urgent_cases + k.waitlist_count;
-  document.getElementById("kpi-urgent-sub").textContent = `${k.urgent_cases} urgent · ${k.waitlist_count} on waiting list`;
-  document.getElementById("dash-wait-note").textContent = `Mean patient wait: ${k.avg_wait_min} min`;
-
-  // Chart
-  renderFlowSvg(data.flow[state.flowStep] || data.flow["30m"]);
-
-  // Dashboard Departments
-  document.getElementById("dash-dept-tbody").innerHTML = data.departments
-    .map(
-      (d) => `
-      <tr>
-        <td class="cell-strong">${esc(d.department)}</td>
-        <td>${d.total_slots}</td>
-        <td>${d.booked}</td>
-        <td>${d.available}</td>
-      </tr>`
-    )
-    .join("");
-
-  // Dashboard Patients Requiring Attention (Emergency, Priority, or Waiting List)
-  const combinedQuery = (state.attnQuery || state.globalQuery).trim().toLowerCase();
-  const attnRows = data.patients.filter(
-    (p) =>
-      (p.is_waiting || p.priority <= 2) &&
-      matchesFilter(`${p.patient_name} ${p.id} ${p.location} ${p.alert}`, combinedQuery)
-  );
-  document.getElementById("dash-attn-tbody").innerHTML =
-    attnRows.length === 0
-      ? `<tr><td colspan="7" class="empty-cell">No priority or waiting patients match filter.</td></tr>`
-      : attnRows
-          .slice(0, 10)
-          .map(
-            (p) => `
-          <tr>
-            <td><span class="prio-${p.priority}">${esc(p.priority_label)}</span></td>
-            <td>${esc(p.id)}</td>
-            <td class="cell-strong">${esc(p.patient_name)}</td>
-            <td>${esc(p.location)}</td>
-            <td>${esc(p.alert)}</td>
-            <td>${esc(p.wait_label)}</td>
-            <td>
-              <button type="button" class="action-link" data-cancel-id="${esc(p.id)}">${p.is_waiting ? "Delete" : "Cancel"}</button>
-            </td>
-          </tr>`
-          )
-          .join("");
-
-  // Dashboard Upcoming Appointments (Full-width stacked card below Patients Requiring Attention)
-  const q = state.globalQuery.trim().toLowerCase();
-  const upcoming = data.appointments.filter((a) =>
-    matchesFilter(`${a.patient_name} ${a.doctor_name} ${a.service} ${a.department}`, q)
-  );
-  document.getElementById("dash-upcoming-tbody").innerHTML =
-    upcoming.length === 0
-      ? `<tr><td colspan="6" class="empty-cell">No matching appointments.</td></tr>`
-      : upcoming
-          .slice(0, 10)
-          .map((a) => {
-            const cls =
-              a.status === "Urgent Slot"
-                ? "st-urgent"
-                : a.status === "Confirmed"
-                ? "st-confirmed"
-                : "st-scheduled";
-            return `
-            <tr>
-              <td class="cell-strong">${esc(a.patient_name)}</td>
-              <td>${esc(a.service)}</td>
-              <td>${esc(a.department)}</td>
-              <td>${esc(a.doctor_name)}</td>
-              <td>${esc(a.range_ampm)}</td>
-              <td><span class="${cls}">${esc(a.status)}</span></td>
-            </tr>`;
-          })
-          .join("");
-
-  // View 2: Full Patients Directory (with Delete/Cancel saved directly to SQLite)
-  const filteredPatients = data.patients.filter((p) =>
-    matchesFilter(`${p.patient_name} ${p.id} ${p.department} ${p.service}`, q)
-  );
-  document.getElementById("patients-count-badge").textContent = `${filteredPatients.length} patients`;
-  document.getElementById("patients-full-tbody").innerHTML = filteredPatients
-    .map(
-      (p) => `
-      <tr>
-        <td><span class="prio-${p.priority}">${esc(p.priority_label)}</span></td>
-        <td>${esc(p.id)}</td>
-        <td class="cell-strong">${esc(p.patient_name)}</td>
-        <td>${esc(p.department)}</td>
-        <td>${esc(p.window_ampm)}</td>
-        <td>${esc(p.location)}</td>
-        <td>${esc(p.wait_label)}</td>
-        <td><button type="button" class="action-link" data-cancel-id="${esc(p.id)}">Delete</button></td>
-      </tr>`
-    )
-    .join("");
-
-  // Sync active dataset badge & 9-dataset visual grid in AI Lab
-  const activeBadge = document.getElementById("active-clinic-dataset-badge");
-  if (activeBadge && data.scenario_name) {
-    activeBadge.textContent = `Active in Portal: ${data.scenario_name}`;
-  }
-  const portalShiftSel = document.getElementById("clinic-portal-shift");
-  if (portalShiftSel && data.active_shift && !state._userPickedDs) {
-    portalShiftSel.value = data.active_shift;
-  }
-  const wholeDaySel = document.getElementById("clinic-whole-day-size");
-  if (wholeDaySel && data.active_size && !state._userPickedDs) {
-    wholeDaySel.value = data.active_size;
-  }
-  renderNineDatasetsGrid(data);
-
-  // View 3: Appointments Timeline & Table
-  renderTimeline(data);
-  document.getElementById("appts-full-tbody").innerHTML = upcoming
-    .map(
-      (a) => `
-      <tr>
-        <td class="cell-strong">${esc(a.range_ampm)}</td>
-        <td class="cell-strong">${esc(a.patient_name)}</td>
-        <td><span class="prio-${a.priority}">${esc(a.priority_label)}</span></td>
-        <td>${esc(a.service)}</td>
-        <td>${esc(a.doctor_name)}</td>
-        <td>${esc(a.department)}</td>
-        <td>${a.wait_min} min</td>
-        <td><button type="button" class="action-link" data-cancel-id="${esc(a.request_id)}">Cancel</button></td>
-      </tr>`
-    )
-    .join("");
-
-  // View 4: Doctors & Early Leave Dropdown
-  document.getElementById("doctors-tbody").innerHTML = data.doctors
-    .map(
-      (d) => `
-      <tr>
-        <td class="cell-strong">${esc(d.name)}</td>
-        <td>${esc(d.department)}</td>
-        <td>${esc(d.shift_label)}</td>
-        <td>${d.booked_count}</td>
-        <td>${d.open_slots}</td>
-        <td><a href="/api/export.ics?doctor_id=${encodeURIComponent(d.id)}" class="link-btn" download>Export .ics</a></td>
-      </tr>`
-    )
-    .join("");
-
-  const leaveSel = document.getElementById("leave-doctor-select");
-  const prevDoc = leaveSel.value;
-  leaveSel.innerHTML = data.doctors
-    .map((d) => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.department)})</option>`)
-    .join("");
-  if (prevDoc && data.doctors.some((d) => d.id === prevDoc)) leaveSel.value = prevDoc;
-
-  // View 5: Department Cards
-  document.getElementById("dept-cards-grid").innerHTML = data.departments
-    .map((d) => {
-      const pct = d.total_slots > 0 ? Math.min(100, Math.round((d.booked / d.total_slots) * 100)) : 0;
-      return `
-        <article class="card">
-          <div class="card-header">
-            <h2 class="card-title">${esc(d.department)}</h2>
-            <span class="badge-neutral">${d.doctors_count} doctor${d.doctors_count > 1 ? "s" : ""}</span>
-          </div>
-          <div class="kpi-value">${d.booked} / ${d.total_slots} <small style="font-size:13px;font-weight:500;color:#64748b">slots booked</small></div>
-          <div class="meter-track"><div class="meter-fill" style="inline-size:${pct}%"></div></div>
-          <p class="muted-p" style="margin:0">${d.available} open slots remaining (${pct}% occupancy)</p>
-        </article>`;
-    })
-    .join("");
-
-  // Populate Booking Modal Service Dropdown once
-  const svcSel = document.getElementById("book-service");
-  if (svcSel.options.length === 0 && data.services) {
-    svcSel.innerHTML = data.services
-      .map((s) => `<option value="${s.index}">${esc(s.name)} (${s.duration} min · ${esc(s.department)})</option>`)
-      .join("");
-  }
-}
-
-function renderNineDatasetsGrid(data) {
-  const grid = document.getElementById("nine-datasets-grid");
-  if (!grid || !data.datasets) return;
-  const selShift = document.getElementById("clinic-portal-shift").value;
-  const selSize = document.getElementById("clinic-whole-day-size").value;
-  const selKey = `${selShift}_${selSize}`;
-
-  grid.innerHTML = data.datasets
-    .map((ds) => {
-      const isActivePortal = ds.key === data.scenario_name;
-      const isSelected = ds.key === selKey;
-      const tag = isActivePortal ? "Active" : ds.size.toUpperCase();
-      return `
-        <button type="button" class="ds-tile ${isSelected ? "is-selected" : ""}" data-ds-shift="${esc(ds.shift)}" data-ds-size="${esc(ds.size)}">
-          <div class="ds-tile-top">
-            <span>${esc(ds.shift_label.split(" (")[0])} · ${esc(ds.size.charAt(0).toUpperCase() + ds.size.slice(1))}</span>
-            <span class="badge-neutral">${esc(tag)}</span>
-          </div>
-          <div class="ds-tile-sub">${ds.doctors_count} doctors · ${ds.requests_count} patient requests (<code>${esc(ds.key)}</code>)</div>
-        </button>`;
-    })
-    .join("");
+      ${xLabels}
+    </svg>`;
 }
 
 function renderTimeline(data) {
   const container = document.getElementById("timeline-container");
-  const horizon = data.horizon_minutes || 180;
-  // Scale track width with clinic day length so 15-20 min blocks always have room to breathe
+  const horizon = data.horizon_minutes || 480;
   const minTrackPx = Math.max(760, Math.round(horizon * 2.85));
   const ticks = [];
   for (let t = 0; t <= horizon; t += 30) {
@@ -383,8 +142,8 @@ function renderTimeline(data) {
     .map((doc) => {
       const shiftLeft = ((doc.shift_start / horizon) * 100).toFixed(2);
       const shiftWidth = (((doc.shift_end - doc.shift_start) / horizon) * 100).toFixed(2);
-      const docAppts = data.appointments.filter((a) => a.doctor_id === doc.id);
-      const blocks = docAppts
+      const blocks = data.appointments
+        .filter((a) => a.doctor_id === doc.id)
         .map((a) => {
           const left = ((a.start / horizon) * 100).toFixed(2);
           const rawWidth = ((a.end - a.start) / horizon) * 100;
@@ -411,6 +170,174 @@ function renderTimeline(data) {
   container.innerHTML = `<div class="tl-inner" style="min-inline-size:${minTrackPx}px"><div class="tl-axis">${ticks.join("")}</div>${rowsHtml}</div>`;
 }
 
+function renderNineDatasetsGrid(data) {
+  const grid = document.getElementById("nine-datasets-grid");
+  if (!grid || !data.datasets) return;
+  const selKey = `${document.getElementById("clinic-portal-shift").value}_${document.getElementById("clinic-whole-day-size").value}`;
+
+  grid.innerHTML = data.datasets
+    .map((ds) => {
+      const tag = ds.key === data.scenario_name ? "Active" : ds.size.toUpperCase();
+      const title = `${ds.shift_label.split(" (")[0]} · ${ds.size.charAt(0).toUpperCase() + ds.size.slice(1)}`;
+      return `
+        <button type="button" class="ds-tile ${ds.key === selKey ? "is-selected" : ""}" data-ds-shift="${esc(ds.shift)}" data-ds-size="${esc(ds.size)}">
+          <div class="ds-tile-top">
+            <span>${esc(title)}</span>
+            <span class="badge-neutral">${esc(tag)}</span>
+          </div>
+          <div class="ds-tile-sub">${ds.doctors_count} doctors · ${ds.requests_count} patient requests (<code>${esc(ds.key)}</code>)</div>
+        </button>`;
+    })
+    .join("");
+}
+
+function renderAll() {
+  const data = state.clinic;
+  if (!data) return;
+
+  const k = data.kpis;
+  document.getElementById("kpi-scheduled").textContent = k.scheduled;
+  document.getElementById("kpi-scheduled-sub").textContent = `Out of ${k.total_requests} requests today`;
+  document.getElementById("kpi-open-slots").textContent = k.open_slots;
+  document.getElementById("kpi-open-slots-sub").textContent = `Out of ${k.total_slots} total clinic slots`;
+  document.getElementById("kpi-doctors").textContent = k.doctors_on_duty;
+  document.getElementById("kpi-urgent").textContent = k.urgent_cases + k.waitlist_count;
+  document.getElementById("kpi-urgent-sub").textContent = `${k.urgent_cases} urgent · ${k.waitlist_count} on waiting list`;
+  document.getElementById("dash-wait-note").textContent = `Mean patient wait: ${k.avg_wait_min} min`;
+
+  renderFlowSvg(data.flow[state.flowStep] || data.flow["30m"]);
+
+  document.getElementById("dash-dept-tbody").innerHTML = data.departments
+    .map(
+      (d) => `
+      <tr>
+        <td class="cell-strong">${esc(d.department)}</td>
+        <td>${d.total_slots}</td>
+        <td>${d.booked}</td>
+        <td>${d.available}</td>
+      </tr>`
+    )
+    .join("");
+
+  const combinedQ = (state.attnQuery || state.globalQuery).trim().toLowerCase();
+  const attnRows = data.patients.filter(
+    (p) => (p.is_waiting || p.priority <= 2) && matchesFilter(`${p.patient_name} ${p.id} ${p.location} ${p.alert}`, combinedQ)
+  );
+  document.getElementById("dash-attn-tbody").innerHTML =
+    attnRows.length === 0
+      ? `<tr><td colspan="7" class="empty-cell">No priority or waiting patients match filter.</td></tr>`
+      : attnRows
+          .slice(0, 10)
+          .map(
+            (p) => `
+          <tr>
+            <td><span class="prio-${p.priority}">${esc(p.priority_label)}</span></td>
+            <td>${esc(p.id)}</td>
+            <td class="cell-strong">${esc(p.patient_name)}</td>
+            <td>${esc(p.location)}</td>
+            <td>${esc(p.alert)}</td>
+            <td>${esc(p.wait_label)}</td>
+            <td><button type="button" class="action-link" data-cancel-id="${esc(p.id)}">${p.is_waiting ? "Delete" : "Cancel"}</button></td>
+          </tr>`
+          )
+          .join("");
+
+  const q = state.globalQuery.trim().toLowerCase();
+  const upcoming = data.appointments.filter((a) =>
+    matchesFilter(`${a.patient_name} ${a.doctor_name} ${a.service} ${a.department}`, q)
+  );
+  document.getElementById("dash-upcoming-tbody").innerHTML =
+    upcoming.length === 0
+      ? `<tr><td colspan="6" class="empty-cell">No matching appointments.</td></tr>`
+      : upcoming
+          .slice(0, 10)
+          .map((a) => {
+            const cls = a.status === "Urgent Slot" ? "st-urgent" : a.status === "Confirmed" ? "st-confirmed" : "st-scheduled";
+            return `
+            <tr>
+              <td class="cell-strong">${esc(a.patient_name)}</td>
+              <td>${esc(a.service)}</td>
+              <td>${esc(a.department)}</td>
+              <td>${esc(a.doctor_name)}</td>
+              <td>${esc(a.range_ampm)}</td>
+              <td><span class="${cls}">${esc(a.status)}</span></td>
+            </tr>`;
+          })
+          .join("");
+
+  const filteredPatients = data.patients.filter((p) =>
+    matchesFilter(`${p.patient_name} ${p.id} ${p.department} ${p.service}`, q)
+  );
+  document.getElementById("patients-count-badge").textContent = `${filteredPatients.length} patients`;
+  document.getElementById("patients-full-tbody").innerHTML = filteredPatients
+    .map(
+      (p) => `
+      <tr>
+        <td><span class="prio-${p.priority}">${esc(p.priority_label)}</span></td>
+        <td>${esc(p.id)}</td>
+        <td class="cell-strong">${esc(p.patient_name)}</td>
+        <td>${esc(p.department)}</td>
+        <td>${esc(p.window_ampm)}</td>
+        <td>${esc(p.location)}</td>
+        <td>${esc(p.wait_label)}</td>
+        <td><button type="button" class="action-link" data-cancel-id="${esc(p.id)}">Delete</button></td>
+      </tr>`
+    )
+    .join("");
+
+  renderTimeline(data);
+  document.getElementById("appts-full-tbody").innerHTML = upcoming
+    .map(
+      (a) => `
+      <tr>
+        <td class="cell-strong">${esc(a.range_ampm)}</td>
+        <td class="cell-strong">${esc(a.patient_name)}</td>
+        <td><span class="prio-${a.priority}">${esc(a.priority_label)}</span></td>
+        <td>${esc(a.service)}</td>
+        <td>${esc(a.doctor_name)}</td>
+        <td>${esc(a.department)}</td>
+        <td>${a.wait_min} min</td>
+        <td><button type="button" class="action-link" data-cancel-id="${esc(a.request_id)}">Cancel</button></td>
+      </tr>`
+    )
+    .join("");
+
+  document.getElementById("doctors-tbody").innerHTML = data.doctors
+    .map(
+      (d) => `
+      <tr>
+        <td class="cell-strong">${esc(d.name)}</td>
+        <td>${esc(d.department)}</td>
+        <td>${esc(d.shift_label)}</td>
+        <td>${d.booked_count}</td>
+        <td>${d.open_slots}</td>
+        <td><a href="/api/export.ics?doctor_id=${encodeURIComponent(d.id)}" class="link-btn" download>Export .ics</a></td>
+      </tr>`
+    )
+    .join("");
+
+  const leaveSel = document.getElementById("leave-doctor-select");
+  const prevDoc = leaveSel.value;
+  leaveSel.innerHTML = data.doctors
+    .map((d) => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.department)})</option>`)
+    .join("");
+  if (prevDoc && data.doctors.some((d) => d.id === prevDoc)) leaveSel.value = prevDoc;
+
+  const svcSel = document.getElementById("book-service");
+  if (svcSel.options.length === 0 && data.services) {
+    svcSel.innerHTML = data.services
+      .map((s) => `<option value="${s.index}">${esc(s.name)} (${s.duration} min · ${esc(s.department)})</option>`)
+      .join("");
+  }
+
+  document.getElementById("active-clinic-dataset-badge").textContent = `Active in Portal: ${data.scenario_name}`;
+  if (!state.userPickedDs) {
+    document.getElementById("clinic-portal-shift").value = data.active_shift;
+    document.getElementById("clinic-whole-day-size").value = data.active_size;
+  }
+  renderNineDatasetsGrid(data);
+}
+
 function switchView(viewName) {
   state.activeView = viewName;
   document.getElementById("topbar-view-title").textContent = VIEW_TITLES[viewName] || "Dashboard";
@@ -419,7 +346,6 @@ function switchView(viewName) {
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.view === viewName);
   });
-
   document.querySelectorAll(".view-section").forEach((sec) => {
     sec.hidden = sec.id !== `view-${viewName}`;
   });
@@ -429,20 +355,18 @@ function switchView(viewName) {
   }
 }
 
-/* AI Evaluation Lab Loaders */
 async function loadLabBenchmarks() {
   try {
     const data = await apiJson("/api/lab/benchmarks");
     state.labLoaded = true;
     renderLabBenchmarks(data);
-  } catch (err) {
+  } catch {
     showToast("Could not load benchmarks.");
   }
 }
 
 function renderLabBenchmarks(data) {
-  const sTbody = document.getElementById("bench-solver-tbody");
-  sTbody.innerHTML = (data.solver_summary || [])
+  document.getElementById("bench-solver-tbody").innerHTML = (data.solver_summary || [])
     .map(
       (r) => `
       <tr>
@@ -457,8 +381,7 @@ function renderLabBenchmarks(data) {
     )
     .join("");
 
-  const rTbody = document.getElementById("bench-repair-tbody");
-  rTbody.innerHTML = (data.repair_summary || [])
+  document.getElementById("bench-repair-tbody").innerHTML = (data.repair_summary || [])
     .map(
       (r) => `
       <tr>
@@ -472,20 +395,19 @@ function renderLabBenchmarks(data) {
     )
     .join("");
 
-  const peasDl = document.getElementById("peas-dl");
-  peasDl.innerHTML = Object.entries(data.peas || {})
+  document.getElementById("peas-dl").innerHTML = Object.entries(data.peas || {})
     .map(([k, v]) => `<div class="peas-item"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
     .join("");
 }
 
 function populateBookingTimes() {
-  const ear = document.getElementById("book-earliest");
-  const lat = document.getElementById("book-latest");
   const opts = [];
   for (let m = 0; m <= 480; m += 15) {
     const val = minutesToHHMM(m);
     opts.push(`<option value="${val}">${val}</option>`);
   }
+  const ear = document.getElementById("book-earliest");
+  const lat = document.getElementById("book-latest");
   ear.innerHTML = opts.slice(0, -1).join("");
   lat.innerHTML = opts.slice(1).join("");
   ear.value = "09:30";
@@ -493,16 +415,11 @@ function populateBookingTimes() {
 }
 
 function setupDialogLightDismissFallback(dialog) {
-  // Mandatory fallback from Modern Web Guidance for browsers without native closedby="any"
   if (!("closedBy" in HTMLDialogElement.prototype)) {
     dialog.addEventListener("click", (event) => {
       if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      const inside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
+      const r = dialog.getBoundingClientRect();
+      const inside = r.top <= event.clientY && event.clientY <= r.bottom && r.left <= event.clientX && event.clientX <= r.right;
       if (!inside) dialog.close();
     });
   }
@@ -513,7 +430,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const bookDialog = document.getElementById("book-dialog");
   setupDialogLightDismissFallback(bookDialog);
 
-  // Sidebar Navigation
+  document.getElementById("clinic-date-label").textContent = new Date().toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
@@ -522,7 +444,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", () => switchView(btn.dataset.jump));
   });
 
-  // Flow interval switcher
   document.querySelectorAll(".seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("is-active"));
@@ -532,7 +453,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  // Live search inputs
   document.getElementById("global-search").addEventListener("input", (e) => {
     state.globalQuery = e.target.value;
     renderAll();
@@ -542,46 +462,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderAll();
   });
 
-  // Display current clinic date in the header badge & wire Reset Clinic Day
-  const dateLabel = document.getElementById("clinic-date-label");
-  if (dateLabel) {
-    dateLabel.textContent = new Date().toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  }
-
   document.getElementById("reset-day-btn").addEventListener("click", async () => {
-    const activeShift = (state.clinic && state.clinic.active_shift) || "full_day";
-    const activeSize = (state.clinic && state.clinic.active_size) || "medium";
-    showToast("Resetting clinic schedule...");
-    state.clinic = await apiJson("/api/session", "POST", { shift: activeShift, size: activeSize, solver: "cpsat" });
+    const sh = (state.clinic && state.clinic.active_shift) || "full_day";
+    const sz = (state.clinic && state.clinic.active_size) || "medium";
+    state.clinic = await apiJson("/api/session", "POST", { shift: sh, size: sz, solver: "cpsat" });
     renderAll();
     showToast("Clinic schedule reset.");
   });
 
-  // Modal Open / Close / Submit
-  document.getElementById("open-book-modal-btn").addEventListener("click", () => {
-    bookDialog.showModal();
-  });
-  document.getElementById("book-cancel-btn").addEventListener("click", () => {
-    bookDialog.close("cancel");
-  });
+  document.getElementById("open-book-modal-btn").addEventListener("click", () => bookDialog.showModal());
+  document.getElementById("book-cancel-btn").addEventListener("click", () => bookDialog.close("cancel"));
   bookDialog.addEventListener("close", () => {
     bookDialog.returnValue = "";
   });
 
   document.getElementById("book-patient-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const payload = {
+    const res = await apiJson("/api/book", "POST", {
       patient_name: document.getElementById("book-name").value,
       service_index: Number(document.getElementById("book-service").value),
       priority: Number(document.getElementById("book-priority").value),
       earliest: document.getElementById("book-earliest").value,
       latest: document.getElementById("book-latest").value,
-    };
-    const res = await apiJson("/api/book", "POST", payload);
+    });
     state.clinic = res;
     document.getElementById("book-name").value = "";
     bookDialog.close();
@@ -589,37 +492,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     showToast(res.saved_message || "Patient added and saved.");
   });
 
-  // Delete / Cancel Patient Delegation (saves immediately to SQLite)
   document.getElementById("main-content").addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-cancel-id]");
     if (!btn) return;
-    const reqId = btn.dataset.cancelId;
-    const res = await apiJson("/api/cancel", "POST", { request_id: reqId });
+    const res = await apiJson("/api/cancel", "POST", { request_id: btn.dataset.cancelId });
     state.clinic = res;
     renderAll();
-    showToast(res.saved_message || `Deleted ${reqId} and saved schedule.`);
+    showToast(res.saved_message || "Patient removed and schedule saved.");
   });
 
-  // Doctor Early Leave Form
   document.getElementById("doctor-leave-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const docId = document.getElementById("leave-doctor-select").value;
-    const fromTime = document.getElementById("leave-time-select").value;
-    state.clinic = await apiJson("/api/doctor-leave", "POST", { doctor_id: docId, from_hhmm: fromTime });
+    const res = await apiJson("/api/doctor-leave", "POST", {
+      doctor_id: document.getElementById("leave-doctor-select").value,
+      from_hhmm: document.getElementById("leave-time-select").value,
+    });
+    state.clinic = res;
     renderAll();
-    showToast("Reassignment proposed — confirm above to apply.");
-  });
-
-  // Approve / Discard / Undo
-  document.getElementById("approve-proposal-btn").addEventListener("click", async () => {
-    state.clinic = await apiJson("/api/proposal/approve", "POST");
-    renderAll();
-    showToast("Schedule updated.");
-  });
-  document.getElementById("discard-proposal-btn").addEventListener("click", async () => {
-    state.clinic = await apiJson("/api/proposal/discard", "POST");
-    renderAll();
-    showToast("Changes discarded.");
+    showToast(res.saved_message || "Affected appointments reassigned and saved.");
   });
 
   async function triggerUndo() {
@@ -631,45 +521,41 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("topbar-undo-btn").addEventListener("click", triggerUndo);
   document.getElementById("sidebar-undo-btn").addEventListener("click", triggerUndo);
 
-  // AI Lab: Click any of the 9 dataset tiles to sync all Shift + Size selectors
   document.getElementById("nine-datasets-grid").addEventListener("click", (e) => {
     const tile = e.target.closest("[data-ds-shift]");
     if (!tile) return;
     const sh = tile.dataset.dsShift;
     const sz = tile.dataset.dsSize;
-    state._userPickedDs = true;
-    document.getElementById("clinic-portal-shift").value = sh;
-    document.getElementById("clinic-whole-day-size").value = sz;
-    document.getElementById("lab-shift").value = sh;
-    document.getElementById("lab-size").value = sz;
-    document.getElementById("lab-repair-shift").value = sh;
-    document.getElementById("lab-repair-size").value = sz;
+    state.userPickedDs = true;
+    for (const [sId, zId] of [
+      ["clinic-portal-shift", "clinic-whole-day-size"],
+      ["lab-shift", "lab-size"],
+      ["lab-repair-shift", "lab-repair-size"],
+    ]) {
+      document.getElementById(sId).value = sh;
+      document.getElementById(zId).value = sz;
+    }
     renderNineDatasetsGrid(state.clinic);
   });
 
-  document.getElementById("clinic-portal-shift").addEventListener("change", () => {
-    state._userPickedDs = true;
-    renderNineDatasetsGrid(state.clinic);
-  });
-  document.getElementById("clinic-whole-day-size").addEventListener("change", () => {
-    state._userPickedDs = true;
-    renderNineDatasetsGrid(state.clinic);
-  });
+  for (const id of ["clinic-portal-shift", "clinic-whole-day-size"]) {
+    document.getElementById(id).addEventListener("change", () => {
+      state.userPickedDs = true;
+      renderNineDatasetsGrid(state.clinic);
+    });
+  }
 
-  // AI Lab: Load Selected Dataset (any of the 9 Shift x Size variations) into Clinic Portal
   document.getElementById("lab-clinic-size-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const sh = document.getElementById("clinic-portal-shift").value;
     const sz = document.getElementById("clinic-whole-day-size").value;
     const solver = document.getElementById("clinic-whole-day-solver").value;
-    showToast(`Loading ${sh}_${sz} into Clinic Portal...`);
-    state._userPickedDs = false;
+    state.userPickedDs = false;
     state.clinic = await apiJson("/api/session", "POST", { shift: sh, size: sz, solver });
     renderAll();
     showToast(`Loaded ${sh}_${sz} (${solver}) into Clinic Portal.`);
   });
 
-  // AI Lab Live Forms (9 Static Datasets: Shift x Size)
   document.getElementById("lab-solver-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = document.getElementById("run-solvers-btn");
@@ -747,8 +633,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const data = await apiJson("/api/lab/benchmarks/run", "POST");
       renderLabBenchmarks(data);
       document.querySelectorAll(".bench-img").forEach((img) => {
-        const base = img.src.split("?")[0];
-        img.src = `${base}?t=${Date.now()}`;
+        img.src = `${img.src.split("?")[0]}?t=${Date.now()}`;
       });
       showToast("9-dataset benchmarks refreshed.");
     } finally {
@@ -757,7 +642,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // Initial state load
   state.clinic = await apiJson("/api/state");
   renderAll();
 });

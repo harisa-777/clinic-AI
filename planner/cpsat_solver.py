@@ -6,9 +6,16 @@ import time
 
 from ortools.sat.python import cp_model
 
-from planner.backtracking import UNSERVED_PENALTY
-from planner.metrics import PRIORITY_WEIGHTS
-from planner.models import SLOT_MINUTES, Appointment, Doctor, Request, Schedule
+from planner.models import (
+    MOVE_PENALTY,
+    PRIORITY_WEIGHTS,
+    SLOT_MINUTES,
+    UNSERVED_PENALTY,
+    Appointment,
+    Doctor,
+    Request,
+    Schedule,
+)
 
 
 def solve_cpsat(
@@ -16,18 +23,13 @@ def solve_cpsat(
     requests: list[Request],
     time_limit_s: float = 10.0,
     previous: Schedule | None = None,
-    move_penalty: int = 120,
+    move_penalty: int = MOVE_PENALTY,
 ) -> Schedule:
-    """Solve clinic scheduling with one optional interval per compatible (request, doctor).
-
-    Start times are snapped to 5-minute slot units so the model stays compact and solves
-    even 100+ request days in milliseconds.
-    """
+    """Solve clinic scheduling with one optional interval per compatible (request, doctor)."""
     t0 = time.perf_counter()
     model = cp_model.CpModel()
     prev_map = previous.assigned_map() if previous else {}
 
-    # Work in 5-minute slot integers so start times are automatically slot-aligned
     doc_assign_vars: dict[tuple[str, str], tuple[cp_model.IntVar, cp_model.IntVar]] = {}
     doctor_intervals: dict[str, list[cp_model.IntervalVar]] = {d.id: [] for d in doctors}
     objective_terms: list[cp_model.LinearExpr] = []
@@ -52,9 +54,7 @@ def solve_cpsat(
 
             lit = model.new_bool_var(f"use_{req.id}_{doc.id}")
             start_slot = model.new_int_var(low_slot, high_slot, f"s_{req.id}_{doc.id}")
-            end_slot = model.new_int_var(
-                low_slot + dur_slots, high_slot + dur_slots, f"e_{req.id}_{doc.id}"
-            )
+            end_slot = model.new_int_var(low_slot + dur_slots, high_slot + dur_slots, f"e_{req.id}_{doc.id}")
             model.add(end_slot == start_slot + dur_slots)
             interval = model.new_optional_interval_var(
                 start_slot, dur_slots, end_slot, lit, f"iv_{req.id}_{doc.id}"
@@ -64,38 +64,27 @@ def solve_cpsat(
             doctor_intervals[doc.id].append(interval)
             req_lits.append(lit)
 
-            # Wait cost = weight * (start_slot - earliest_slot) when lit == 1
+            # Wait cost = weight * (start_slot - earliest_slot) when assigned to this doctor
             wait_slots = model.new_int_var(0, high_slot - earliest_slot, f"w_{req.id}_{doc.id}")
             model.add(wait_slots == start_slot - earliest_slot).only_enforce_if(lit)
             model.add(wait_slots == 0).only_enforce_if(lit.negated())
             objective_terms.append(weight * wait_slots)
 
+            # Soft disruption penalty if an already-scheduled patient changes doctor or time slot
             if prev_appt is not None:
-                prev_slot = prev_appt.start // SLOT_MINUTES
                 if prev_appt.doctor_id != doc.id:
-                    # Switching doctor incurs move_penalty + shift distance
-                    shift_slots = model.new_int_var(0, 200, f"sh_{req.id}_{doc.id}")
-                    diff = model.new_int_var(-200, 200, f"df_{req.id}_{doc.id}")
-                    model.add(diff == start_slot - prev_slot).only_enforce_if(lit)
-                    model.add(diff == 0).only_enforce_if(lit.negated())
-                    model.add_abs_equality(shift_slots, diff)
-                    objective_terms.append(move_penalty * lit + SLOT_MINUTES * shift_slots)
+                    objective_terms.append(move_penalty * lit)
                 else:
+                    prev_slot = prev_appt.start // SLOT_MINUTES
                     moved = model.new_bool_var(f"mv_{req.id}_{doc.id}")
                     model.add(start_slot != prev_slot).only_enforce_if([lit, moved])
                     model.add(start_slot == prev_slot).only_enforce_if([lit, moved.negated()])
                     model.add(moved == 0).only_enforce_if(lit.negated())
-
-                    shift_slots = model.new_int_var(0, 200, f"sh_{req.id}_{doc.id}")
-                    diff = model.new_int_var(-200, 200, f"df_{req.id}_{doc.id}")
-                    model.add(diff == start_slot - prev_slot).only_enforce_if(lit)
-                    model.add(diff == 0).only_enforce_if(lit.negated())
-                    model.add_abs_equality(shift_slots, diff)
-                    objective_terms.append(move_penalty * moved + SLOT_MINUTES * shift_slots)
+                    objective_terms.append(move_penalty * moved)
 
         unserved = model.new_bool_var(f"unserved_{req.id}")
         model.add(sum(req_lits) + unserved == 1)
-        miss_cost = UNSERVED_PENALTY.get(req.priority, 800) + (move_penalty if prev_appt else 0)
+        miss_cost = UNSERVED_PENALTY.get(req.priority, 10000) + (move_penalty if prev_appt else 0)
         objective_terms.append(miss_cost * unserved)
 
     for doc in doctors:
@@ -111,7 +100,6 @@ def solve_cpsat(
 
     appointments: list[Appointment] = []
     waitlist: list[str] = []
-
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         for req in requests:
             placed = False
@@ -119,14 +107,7 @@ def solve_cpsat(
                 pair = doc_assign_vars.get((req.id, doc.id))
                 if pair is not None and solver.boolean_value(pair[0]):
                     start_min = int(solver.value(pair[1])) * SLOT_MINUTES
-                    appointments.append(
-                        Appointment(
-                            request_id=req.id,
-                            doctor_id=doc.id,
-                            start=start_min,
-                            end=start_min + req.duration,
-                        )
-                    )
+                    appointments.append(Appointment(req.id, doc.id, start_min, start_min + req.duration))
                     placed = True
                     break
             if not placed:
@@ -134,11 +115,10 @@ def solve_cpsat(
     else:
         waitlist = [r.id for r in requests]
 
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
     return Schedule(
         appointments=appointments,
         waitlist=waitlist,
-        solve_time_ms=elapsed_ms,
+        solve_time_ms=(time.perf_counter() - t0) * 1000.0,
         nodes_expanded=int(solver.num_branches),
         method="cpsat",
     )

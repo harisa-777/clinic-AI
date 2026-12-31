@@ -30,9 +30,9 @@ flowchart LR
 
 | Course Topic | Module | How It Works | Test Evidence |
 |---|---|---|---|
-| **1. Constraint Satisfaction (CSP)** | `planner/backtracking.py` & `planner/cpsat_solver.py` | Hand-written branch-and-bound backtracking with **MRV** + **Forward Checking**, compared against **OR-Tools CP-SAT** optional interval scheduling | `tests/test_csp_solvers.py` (validator check, beats FCFS on tight urgent windows, MRV+FC expands fewer nodes than plain backtracking) |
-| **2. Informed Search (A\*)** | `planner/repair_astar.py` | Searches local schedule modifications after cancellations/walk-ins using `g` = wait + move penalty and admissible suffix lower-bound `h` | `tests/test_repair_and_agent.py` (matches Uniform-Cost Search optimal cost while expanding far fewer nodes) |
-| **3. Intelligent Agents (PEAS)** | `planner/agent.py` | Goal/utility-based agent perceiving clinic events, choosing local A\* repair vs CP-SAT re-solve by disruption threshold, saving updates to SQLite with full undo | `tests/test_repair_and_agent.py` & `tests/test_web_server.py` |
+| **1. Constraint Satisfaction (CSP)** | `planner/backtracking.py` & `planner/cpsat_solver.py` | Hand-written branch-and-bound backtracking with **MRV** + **Forward Checking**, compared against **OR-Tools CP-SAT** optional interval scheduling | `tests/test_solvers.py` |
+| **2. Informed Search (A\*)** | `planner/repair_astar.py` | Searches local schedule modifications after cancellations/walk-ins using `g` = wait + move penalty and admissible suffix lower-bound `h` | `tests/test_agent_and_repair.py` |
+| **3. Intelligent Agents (PEAS)** | `planner/agent.py` | Goal/utility-based agent perceiving clinic events, choosing local A\* repair vs CP-SAT re-solve by disruption threshold, saving updates to SQLite with full undo | `tests/test_agent_and_repair.py` & `tests/test_interfaces.py` |
 
 ---
 
@@ -59,9 +59,8 @@ Open `http://127.0.0.1:8000` in your browser:
 ## CLI Usage
 
 ```powershell
-python -m planner.cli datasets
-python -m planner.cli load --shift full_day --size medium
 python -m planner.cli solve --input data/samples/full_day_large.json --method cpsat
+python -m planner.cli cancel --id P-001 --dry-run
 python -m planner.cli cancel --id P-001
 python -m planner.cli undo
 python -m planner.cli simulate --input data/samples/morning_medium.json

@@ -4,10 +4,15 @@ from __future__ import annotations
 
 import time
 
-from planner.metrics import PRIORITY_WEIGHTS
-from planner.models import SLOT_MINUTES, Appointment, Doctor, Request, Schedule
-
-UNSERVED_PENALTY: dict[int, int] = {1: 20000, 2: 13000, 3: 10000}
+from planner.models import (
+    PRIORITY_WEIGHTS,
+    SLOT_MINUTES,
+    UNSERVED_PENALTY,
+    Appointment,
+    Doctor,
+    Request,
+    Schedule,
+)
 
 
 def build_domains(
@@ -52,7 +57,6 @@ def solve_backtracking(
     best_assignment: dict[str, tuple[str, int] | None] | None = None
     best_cost = float("inf")
     nodes = 0
-
     current: dict[str, tuple[str, int] | None] = {}
 
     def conflicts_with_current(rid: str, doc_id: str, start: int) -> bool:
@@ -72,7 +76,7 @@ def solve_backtracking(
                 unassigned,
                 key=lambda rid: (req_map[rid].priority, len(active_domains[rid]), req_map[rid].earliest, rid),
             )
-        return min(unassigned, key=lambda rid: rid)
+        return min(unassigned)
 
     def backtrack(cost_so_far: int, active_domains: dict[str, list[tuple[str, int]]]) -> None:
         nonlocal best_assignment, best_cost, nodes
@@ -81,7 +85,6 @@ def solve_backtracking(
             return
         if best_assignment is not None and time.perf_counter() >= deadline:
             return
-
         if not unassigned:
             best_cost = cost_so_far
             best_assignment = dict(current)
@@ -93,7 +96,6 @@ def solve_backtracking(
         weight = PRIORITY_WEIGHTS.get(req.priority, 1)
         unassigned.remove(rid)
 
-        # Try feasible (doctor, start) slots in earliest-wait order first
         for doc_id, start in active_domains[rid]:
             if not use_mrv_fc and conflicts_with_current(rid, doc_id, start):
                 continue
@@ -105,14 +107,14 @@ def solve_backtracking(
             current[rid] = (doc_id, start)
             if use_mrv_fc:
                 end = start + req.duration
-                next_domains: dict[str, list[tuple[str, int]]] = {}
-                for other_id in unassigned:
-                    o_dur = req_map[other_id].duration
-                    next_domains[other_id] = [
+                next_domains = {
+                    other_id: [
                         (d, s)
                         for (d, s) in active_domains[other_id]
-                        if d != doc_id or not (start < s + o_dur and s < end)
+                        if d != doc_id or not (start < s + req_map[other_id].duration and s < end)
                     ]
+                    for other_id in unassigned
+                }
                 backtrack(cost_so_far + step_cost, next_domains)
             else:
                 backtrack(cost_so_far + step_cost, active_domains)
@@ -120,8 +122,7 @@ def solve_backtracking(
             if best_assignment is not None and time.perf_counter() >= deadline:
                 break
 
-        # Also allow leaving request on waitlist at UNSERVED_PENALTY
-        miss_cost = UNSERVED_PENALTY.get(req.priority, 800)
+        miss_cost = UNSERVED_PENALTY.get(req.priority, 10000)
         if cost_so_far + miss_cost < best_cost and not (
             best_assignment is not None and time.perf_counter() >= deadline
         ):
@@ -142,20 +143,12 @@ def solve_backtracking(
             waitlist.append(req.id)
         else:
             doc_id, start = val
-            appointments.append(
-                Appointment(
-                    request_id=req.id,
-                    doctor_id=doc_id,
-                    start=start,
-                    end=start + req.duration,
-                )
-            )
+            appointments.append(Appointment(req.id, doc_id, start, start + req.duration))
 
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
     return Schedule(
         appointments=appointments,
         waitlist=waitlist,
-        solve_time_ms=elapsed_ms,
+        solve_time_ms=(time.perf_counter() - t0) * 1000.0,
         nodes_expanded=nodes,
         method="backtrack",
     )

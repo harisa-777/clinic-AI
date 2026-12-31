@@ -1,22 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CarePulse — Clinic Appointment Manager</title>
-  <link rel="stylesheet" href="/styles.css?v=6">
+  <link rel="stylesheet" href="/styles.css?v=7">
 </head>
-
 <body>
   <div class="app-shell">
     <!-- Left Workspace Sidebar -->
     <aside class="sidebar" aria-label="Workspace navigation">
       <div class="brand">
         <span class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 5v14M5 12h14" />
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
           </svg>
         </span>
         <span class="brand-title">CarePulse</span>
@@ -27,58 +24,26 @@
         <ul class="nav-list">
           <li>
             <button type="button" class="nav-item is-active" data-view="dashboard">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-                stroke-width="1.9">
-                <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                <rect x="14" y="14" width="7" height="7" rx="1.5" />
-              </svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
               <span>Dashboard</span>
             </button>
           </li>
           <li>
             <button type="button" class="nav-item" data-view="patients">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-                stroke-width="1.9">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               <span>Patients</span>
             </button>
           </li>
           <li>
             <button type="button" class="nav-item" data-view="appointments">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-                stroke-width="1.9">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <path d="M16 2v4M8 2v4M3 10h18" />
-              </svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
               <span>Appointments</span>
             </button>
           </li>
           <li>
             <button type="button" class="nav-item" data-view="doctors">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-                stroke-width="1.9">
-                <path
-                  d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
-                <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
-                <circle cx="20" cy="10" r="2" />
-              </svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
               <span>Doctors</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="nav-item" data-view="departments">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-                stroke-width="1.9">
-                <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" />
-                <path d="M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4" />
-              </svg>
-              <span>Departments</span>
             </button>
           </li>
         </ul>
@@ -89,11 +54,7 @@
         <ul class="nav-list">
           <li>
             <button type="button" class="nav-item" data-view="lab">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
-                stroke-width="1.9">
-                <path
-                  d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
-              </svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
               <span>Algorithm &amp; AI Lab</span>
             </button>
           </li>
@@ -115,72 +76,34 @@
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-crumb">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-            stroke-width="2">
-            <rect x="3" y="3" width="7" height="7" rx="1.2" />
-            <rect x="14" y="3" width="7" height="7" rx="1.2" />
-            <rect x="3" y="14" width="7" height="7" rx="1.2" />
-            <rect x="14" y="14" width="7" height="7" rx="1.2" />
-          </svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>
           <span id="topbar-view-title">Dashboard</span>
         </div>
 
         <search class="search-pill">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
-            stroke-width="2">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input type="search" id="global-search" placeholder="Search patients, doctors, services..."
-            aria-label="Search clinic records">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="global-search" placeholder="Search patients, doctors, services..." aria-label="Search clinic records">
         </search>
 
         <div class="topbar-right">
           <button type="button" id="topbar-lab-jump" class="btn btn-chip" title="Open Algorithm & AI Evaluation Lab">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-              stroke-width="2">
-              <path
-                d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
-            </svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
             <span>AI Lab</span>
           </button>
 
-          <button type="button" id="topbar-undo-btn" class="icon-btn" aria-label="Undo last schedule update"
-            title="Undo last schedule update">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-              stroke-width="2">
-              <path d="M3 7v6h6" />
-              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
-            </svg>
+          <button type="button" id="topbar-undo-btn" class="icon-btn" aria-label="Undo last schedule update" title="Undo last schedule update">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
           </button>
         </div>
       </header>
 
       <main class="main-content" id="main-content">
-        <!-- Staged Dry-Run Proposal Banner (Hidden when no pending proposal) -->
-        <section id="proposal-banner" class="proposal-banner" hidden aria-labelledby="proposal-heading">
-          <div class="proposal-body">
-            <h2 id="proposal-heading">Review Proposed Schedule Update</h2>
-            <p class="proposal-note">Confirm to update the active clinic schedule, or discard to keep current bookings
-              unchanged.</p>
-            <ul id="proposal-list" class="proposal-list"></ul>
-          </div>
-          <div class="proposal-actions">
-            <button type="button" id="approve-proposal-btn" class="btn btn-primary">Confirm Update</button>
-            <button type="button" id="discard-proposal-btn" class="btn btn-outline">Discard</button>
-          </div>
-        </section>
-
         <!-- CLINIC HEADER BAR (Shown on Clinic views, hidden on AI Lab) -->
         <div id="clinic-hero" class="hero-row">
-          <h1 id="clinic-main-heading">Welcome back, Reception Desk <span aria-hidden="true">👋</span></h1>
+          <h1>Welcome back, Reception Desk <span aria-hidden="true">👋</span></h1>
           <div class="hero-controls">
             <div class="date-pill" aria-label="Active clinic date">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-                stroke-width="2">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <path d="M16 2v4M8 2v4M3 10h18" />
-              </svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
               <span id="clinic-date-label">Today</span>
             </div>
             <button type="button" id="open-book-modal-btn" class="btn btn-primary">
@@ -191,16 +114,12 @@
 
         <!-- VIEW 1: DASHBOARD -->
         <section id="view-dashboard" class="view-section">
-          <!-- 4 Double-Framed KPI Cards -->
           <div class="kpi-grid">
             <article class="kpi-outer">
               <div class="kpi-inner">
                 <div class="kpi-label-row">
                   <span class="kpi-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                   </span>
                   <span class="kpi-title">Patients Today</span>
                 </div>
@@ -213,10 +132,7 @@
               <div class="kpi-inner">
                 <div class="kpi-label-row">
                   <span class="kpi-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="3" y="4" width="18" height="18" rx="2" />
-                      <path d="M16 2v4M8 2v4M3 10h18" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
                   </span>
                   <span class="kpi-title">Available Slots</span>
                 </div>
@@ -229,10 +145,7 @@
               <div class="kpi-inner">
                 <div class="kpi-label-row">
                   <span class="kpi-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="8" r="4" />
-                      <path d="M6 20v-2a6 6 0 0 1 12 0v2" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
                   </span>
                   <span class="kpi-title">Doctors on Duty</span>
                 </div>
@@ -245,10 +158,7 @@
               <div class="kpi-inner">
                 <div class="kpi-label-row">
                   <span class="kpi-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                   </span>
                   <span class="kpi-title">Emergency Cases</span>
                 </div>
@@ -258,7 +168,6 @@
             </article>
           </div>
 
-          <!-- Middle Asymmetric Bento Row -->
           <div class="bento-row">
             <article class="card">
               <div class="card-header">
@@ -275,7 +184,7 @@
             <article class="card">
               <div class="card-header">
                 <h2 class="card-title" id="dept-card-heading">Department Occupancy</h2>
-                <button type="button" class="link-btn" data-jump="departments">View All &rsaquo;</button>
+                <button type="button" class="link-btn" data-jump="doctors">Staff &rsaquo;</button>
               </div>
               <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="dept-card-heading">
                 <table class="data-table">
@@ -294,18 +203,12 @@
             </article>
           </div>
 
-          <!-- Full-Width Stacked Cards: Patients Requiring Attention, then Upcoming Appointments below -->
           <article class="card">
             <div class="card-header">
               <h2 class="card-title" id="attn-card-heading">Patients Requiring Attention</h2>
               <search class="inline-search">
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-                  stroke-width="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
-                <input type="search" id="attn-search" placeholder="Filter queue..."
-                  aria-label="Filter priority patients">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" id="attn-search" placeholder="Filter queue..." aria-label="Filter priority patients">
               </search>
             </div>
             <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="attn-card-heading">
@@ -443,8 +346,7 @@
               <div class="card-header">
                 <h2 class="card-title">Doctor Early Leave / Reassign</h2>
               </div>
-              <p class="muted-p">If a doctor becomes unavailable mid-shift, affected appointments will be reassigned for
-                your confirmation.</p>
+              <p class="muted-p">Update a doctor's departure time to automatically reassign affected patients and save.</p>
               <form id="doctor-leave-form" class="stack-form">
                 <div class="field">
                   <label for="leave-doctor-select">Select Doctor</label>
@@ -463,34 +365,26 @@
                     <option value="15:00">03:00 PM</option>
                   </select>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Propose Reassignment</button>
+                <button type="submit" class="btn btn-primary btn-block">Reassign &amp; Save</button>
               </form>
             </article>
           </div>
         </section>
 
-        <!-- VIEW 5: DEPARTMENTS -->
-        <section id="view-departments" class="view-section" hidden>
-          <div id="dept-cards-grid" class="dept-cards-grid"></div>
-        </section>
-
-        <!-- VIEW 6: SEPARATE TECHNICAL ALGORITHM & AI LAB -->
+        <!-- VIEW 5: SEPARATE TECHNICAL ALGORITHM & AI LAB -->
         <section id="view-lab" class="view-section" hidden>
           <div class="hero-row">
             <h1>Algorithm &amp; AI Evaluation Studio</h1>
           </div>
 
-          <!-- 9 Static Datasets Selector & Loader (3 Shifts x 3 Sizes) -->
           <article class="card">
             <div class="card-header">
               <h2 class="card-title">Clinic Datasets Library — 9 Pre-Built Variations (3 Shifts &times; 3 Sizes)</h2>
               <span class="badge-neutral" id="active-clinic-dataset-badge">Active: full_day_medium</span>
             </div>
-            <p class="muted-p">Click any of the 9 datasets below (or choose Shift + Size) to inspect it in the AI Lab or
-              load it into the Clinic Portal (the Clinic Portal timeline always spans the full 09:00–17:00 day).</p>
+            <p class="muted-p">Click any of the 9 datasets below (or choose Shift + Size) to inspect it in the AI Lab or load it into the Clinic Portal.</p>
 
-            <div id="nine-datasets-grid" class="nine-ds-grid" role="group" aria-label="9 pre-built clinic datasets">
-            </div>
+            <div id="nine-datasets-grid" class="nine-ds-grid" role="group" aria-label="9 pre-built clinic datasets"></div>
 
             <form id="lab-clinic-size-form" class="inline-controls" style="margin-block-end:0;margin-block-start:12px">
               <div class="field">
@@ -521,7 +415,6 @@
             </form>
           </article>
 
-          <!-- 1. Full-Width Live Solver Runner across any of the 9 Datasets -->
           <article class="card">
             <div class="card-header">
               <h2 class="card-title" id="lab-solvers-heading">1. Live Solver Comparison (9 Static Datasets)</h2>
@@ -574,7 +467,6 @@
             </div>
           </article>
 
-          <!-- 2. Full-Width Live Repair Runner across any of the 9 Datasets -->
           <article class="card">
             <div class="card-header">
               <h2 class="card-title" id="lab-repair-heading">2. Cancellation Repair: A* vs UCS vs Scratch Re-solve</h2>
@@ -621,16 +513,14 @@
             </div>
           </article>
 
-          <!-- 3. 9-Dataset Benchmark Results & Charts: Stacked Sections (Table on Left, Relevant Graphs on Right) -->
           <article class="card">
             <div class="card-header">
               <h2 class="card-title" id="lab-bench-heading">3. All 9 Datasets Benchmark Results &amp; Plots</h2>
               <button type="button" id="refresh-benchmarks-btn" class="btn btn-outline btn-sm">Re-run 9-Dataset Benchmark</button>
             </div>
 
-            <!-- Section 3A: Solver Results (Left = Table without horizontal scroll, Right = Solver Graphs) -->
             <div class="bench-split-block">
-              <div class="bench-table-col">
+              <div>
                 <h3 class="sub-title">Solver Results Across All 9 Datasets</h3>
                 <div class="table-wrapper table-compact" tabindex="0" role="region" aria-labelledby="lab-bench-heading">
                   <table class="data-table">
@@ -649,22 +539,18 @@
                   </table>
                 </div>
               </div>
-              <div class="bench-chart-col">
+              <div>
                 <h3 class="sub-title">Solver Comparison Graphs</h3>
-                <img src="/results/solver_comparison.png"
-                  alt="Bar chart comparing missed appointments across Morning, Half-Day, and Whole Day datasets"
-                  class="bench-img" width="700" height="295" loading="lazy">
+                <img src="/results/solver_comparison.png" alt="Bar chart comparing missed appointments across Morning, Half-Day, and Whole Day datasets" class="bench-img" width="700" height="295" loading="lazy">
               </div>
             </div>
 
             <hr class="bench-divider">
 
-            <!-- Section 3B: Cancellation Repair Results (Left = Table without horizontal scroll, Right = Repair Graphs) -->
             <div class="bench-split-block">
-              <div class="bench-table-col">
+              <div>
                 <h3 class="sub-title">Cancellation Repair Mean Across All 9 Datasets</h3>
-                <div class="table-wrapper table-compact" tabindex="0" role="region"
-                  aria-label="Cancellation repair benchmark summary">
+                <div class="table-wrapper table-compact" tabindex="0" role="region" aria-label="Cancellation repair benchmark summary">
                   <table class="data-table">
                     <thead>
                       <tr>
@@ -680,16 +566,13 @@
                   </table>
                 </div>
               </div>
-              <div class="bench-chart-col">
+              <div>
                 <h3 class="sub-title">Repair Disruption &amp; Search Effort Graphs</h3>
-                <img src="/results/repair_comparison.png"
-                  alt="Bar chart comparing rescheduling moves and search nodes across repair strategies"
-                  class="bench-img" width="700" height="295" loading="lazy">
+                <img src="/results/repair_comparison.png" alt="Bar chart comparing rescheduling moves and search nodes across repair strategies" class="bench-img" width="700" height="295" loading="lazy">
               </div>
             </div>
           </article>
 
-          <!-- PEAS Spec -->
           <article class="card">
             <h2 class="card-title">4. PEAS Agent Specification &amp; Course Mapping</h2>
             <dl id="peas-dl" class="peas-grid"></dl>
@@ -699,7 +582,7 @@
     </div>
   </div>
 
-  <!-- Native Modal Dialog for Booking a Patient (No redundant role/aria-modal per Modern Web Guidance) -->
+  <!-- Native Modal Dialog for Booking a Patient -->
   <dialog id="book-dialog" closedby="any" aria-labelledby="book-dialog-title">
     <div class="modal-header">
       <h1 id="book-dialog-title" class="modal-title">Add Patient Appointment</h1>
@@ -710,8 +593,7 @@
     <form id="book-patient-form" class="stack-form">
       <div class="field">
         <label for="book-name">Patient Full Name</label>
-        <input type="text" id="book-name" name="patient_name" autocomplete="name" placeholder="e.g. Olivia Siddiqui"
-          required autofocus>
+        <input type="text" id="book-name" name="patient_name" autocomplete="name" placeholder="e.g. Olivia Siddiqui" required autofocus>
       </div>
       <div class="field">
         <label for="book-service">Consultation / Service</label>
@@ -743,7 +625,6 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="/app.js?v=6" defer></script>
+  <script src="/app.js?v=7" defer></script>
 </body>
-
 </html>

@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from planner.models import Request, Schedule
-
-PRIORITY_WEIGHTS: dict[int, int] = {1: 6, 2: 3, 3: 1}
+from planner.models import PRIORITY_WEIGHTS, Request, Schedule
 
 
 @dataclass
@@ -53,8 +51,7 @@ def compute_metrics(
     minutes_shifted = 0
     if previous is not None:
         ignored = ignore_request_ids or set()
-        prev_map = previous.assigned_map()
-        for rid, prev_appt in prev_map.items():
+        for rid, prev_appt in previous.assigned_map().items():
             if rid in ignored:
                 continue
             curr_appt = assigned.get(rid)

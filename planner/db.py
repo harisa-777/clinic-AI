@@ -6,7 +6,6 @@ import json
 import sqlite3
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
 
 from planner.models import Appointment, Doctor, Event, Request, Scenario, Schedule
 
@@ -72,7 +71,6 @@ def connect(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
 
 
 def _write_scenario_tables(conn: sqlite3.Connection, scenario: Scenario) -> None:
-    """Single shared writer for doctors and requests tables (zero duplicate SQL)."""
     conn.execute("DELETE FROM doctors")
     conn.execute("DELETE FROM requests")
     conn.executemany(
@@ -96,9 +94,10 @@ def init_scenario(scenario: Scenario, db_path: str | Path = DEFAULT_DB_PATH) -> 
     with connect(db_path) as conn:
         for table in ("appointments", "waitlist", "schedule_versions", "events", "meta"):
             conn.execute(f"DELETE FROM {table}")
-        conn.execute("INSERT INTO meta (key, value) VALUES (?, ?)", ("scenario_name", scenario.name))
-        conn.execute("INSERT INTO meta (key, value) VALUES (?, ?)", ("shift", scenario.shift))
-        conn.execute("INSERT INTO meta (key, value) VALUES (?, ?)", ("size", scenario.size))
+        conn.executemany(
+            "INSERT INTO meta (key, value) VALUES (?, ?)",
+            [("scenario_name", scenario.name), ("shift", scenario.shift), ("size", scenario.size)],
+        )
         _write_scenario_tables(conn, scenario)
 
 
@@ -169,7 +168,7 @@ def commit_state(
     event: Event | None = None,
     db_path: str | Path = DEFAULT_DB_PATH,
 ) -> None:
-    """Atomically persist updated scenario tables, optional event log, schedule, and undo snapshot."""
+    """Atomically save updated scenario tables, event log, active schedule, and undo snapshot."""
     with connect(db_path) as conn:
         _write_scenario_tables(conn, scenario)
         if event is not None:
@@ -178,7 +177,6 @@ def commit_state(
                 (event.type, json.dumps(event.payload)),
             )
     save_schedule(schedule, note=note, db_path=db_path, record_version=True, scenario=scenario)
-    clear_pending_proposal(db_path=db_path)
 
 
 def load_schedule(db_path: str | Path = DEFAULT_DB_PATH) -> Schedule:
@@ -197,43 +195,8 @@ def load_schedule(db_path: str | Path = DEFAULT_DB_PATH) -> Schedule:
     return Schedule(appointments=appts, waitlist=waitlist, method=method)
 
 
-def stage_pending_proposal(
-    scenario: Scenario,
-    schedule: Schedule,
-    event: Event,
-    note: str,
-    diff_lines: list[str],
-    db_path: str | Path = DEFAULT_DB_PATH,
-) -> None:
-    """Stage a dry-run proposal in SQLite meta without altering active appointments."""
-    payload = json.dumps(
-        {
-            "note": note,
-            "event": {"type": event.type, "payload": event.payload},
-            "scenario": scenario.to_dict(),
-            "appointments": [asdict(a) for a in schedule.appointments],
-            "waitlist": list(schedule.waitlist),
-            "method": schedule.method,
-            "diff_lines": list(diff_lines),
-        }
-    )
-    with connect(db_path) as conn:
-        conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('pending_proposal', ?)", (payload,))
-
-
-def load_pending_proposal(db_path: str | Path = DEFAULT_DB_PATH) -> dict[str, Any] | None:
-    with connect(db_path) as conn:
-        row = conn.execute("SELECT value FROM meta WHERE key = 'pending_proposal'").fetchone()
-    return json.loads(row[0]) if row else None
-
-
-def clear_pending_proposal(db_path: str | Path = DEFAULT_DB_PATH) -> None:
-    with connect(db_path) as conn:
-        conn.execute("DELETE FROM meta WHERE key = 'pending_proposal'")
-
-
 def undo_last_schedule(db_path: str | Path = DEFAULT_DB_PATH) -> Schedule | None:
-    """Pop the latest schedule snapshot and restore the one before it."""
+    """Pop the latest schedule snapshot and restore the previous schedule & scenario."""
     with connect(db_path) as conn:
         rows = conn.execute(
             "SELECT version_id, snapshot_json FROM schedule_versions ORDER BY version_id DESC LIMIT 2"
@@ -252,5 +215,4 @@ def undo_last_schedule(db_path: str | Path = DEFAULT_DB_PATH) -> Schedule | None
         method=prev_data.get("method", ""),
     )
     save_schedule(restored, db_path=db_path, record_version=False)
-    clear_pending_proposal(db_path=db_path)
     return restored
