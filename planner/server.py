@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from pathlib import Path
+import re
 from typing import Any
 
 import pandas as pd
@@ -25,6 +26,7 @@ from planner.ics_export import schedule_to_ics_bytes
 from planner.metrics import compute_metrics
 from planner.models import (
     DAY_END,
+    DAY_START,
     PRIORITY_LABELS,
     SKILL_LABELS,
     Event,
@@ -48,6 +50,22 @@ def ensure_db_ready(db_path: Path = db.DEFAULT_DB_PATH) -> None:
         sched = run_solver("cpsat", scen, time_limit_s=4.0)
         db.init_scenario(scen, db_path=db_path)
         db.save_schedule(sched, note="init:full_day_medium", db_path=db_path, scenario=scen)
+
+
+_NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z\s'.-]{1,79}$")
+
+
+def _validate_patient_name(raw: Any) -> str:
+    name = " ".join(str(raw or "").strip().split())
+    if not _NAME_PATTERN.match(name):
+        raise ValueError(
+            "Invalid patient name. Use 2–80 characters containing letters, spaces, hyphens, apostrophes, or periods."
+        )
+    return name
+
+
+def _err(message: str, status_code: int = 400) -> JSONResponse:
+    return JSONResponse({"error": message}, status_code=status_code)
 
 
 def _next_patient_id(existing_requests: list[Request]) -> str:
@@ -231,12 +249,17 @@ async def api_get_state(request: HttpRequest) -> JSONResponse:
 
 async def api_load_session(request: HttpRequest) -> JSONResponse:
     db_path = request.app.state.db_path
-    body = await request.json()
-    shift = str(body.get("shift", "full_day"))
-    size = str(body.get("size", "medium"))
-    solver = str(body.get("solver", "cpsat"))
+    try:
+        body = await request.json()
+        shift = str(body.get("shift", "full_day"))
+        size = str(body.get("size", "medium"))
+        solver = str(body.get("solver", "cpsat"))
+        scen = load_dataset(shift=shift, size=size)
+        if solver.lower() not in ("fcfs", "backtrack", "cpsat"):
+            return _err(f"Unknown solver '{solver}'. Choose fcfs, backtrack, or cpsat.")
+    except (ValueError, TypeError) as exc:
+        return _err(str(exc), 400)
 
-    scen = load_dataset(shift=shift, size=size)
     sched = run_solver(solver, scen, time_limit_s=4.0)
     db.init_scenario(scen, db_path=db_path)
     db.save_schedule(sched, note=f"load:{shift}_{size}:{solver}", db_path=db_path, scenario=scen)
@@ -245,16 +268,50 @@ async def api_load_session(request: HttpRequest) -> JSONResponse:
 
 async def api_book_patient(request: HttpRequest) -> JSONResponse:
     db_path = request.app.state.db_path
-    body = await request.json()
+    try:
+        body = await request.json()
+        patient_name = _validate_patient_name(body.get("patient_name"))
+        svc_idx = int(body.get("service_index", 0))
+        if not (0 <= svc_idx < len(SERVICES)):
+            return _err(f"Invalid service index '{svc_idx}'.")
+        svc_name, svc_skill, svc_dur = SERVICES[svc_idx]
+
+        priority = int(body.get("priority", 3))
+        if priority not in PRIORITY_LABELS:
+            return _err("Invalid priority. Choose 1 (Emergency), 2 (Priority), or 3 (Standard).")
+
+        ear_min = hhmm_to_minutes(str(body.get("earliest", "09:30")))
+        lat_min = hhmm_to_minutes(str(body.get("latest", "12:00")))
+        if ear_min < DAY_START or lat_min > DAY_END:
+            return _err("Appointment window must be within clinic hours (09:00–17:00).")
+        if lat_min <= ear_min:
+            return _err("Latest time must be after earliest time.")
+        if lat_min - ear_min < svc_dur:
+            return _err(f"Time window is too short for {svc_name} ({svc_dur} min required).")
+    except (ValueError, TypeError) as exc:
+        return _err(str(exc), 400)
+
     scenario = db.load_current_scenario(db_path=db_path)
     schedule = db.load_schedule(db_path=db_path)
 
-    patient_name = str(body.get("patient_name", "")).strip() or "Walk-In Patient"
-    svc_idx = max(0, min(len(SERVICES) - 1, int(body.get("service_index", 0))))
-    svc_name, svc_skill, svc_dur = SERVICES[svc_idx]
-    priority = int(body.get("priority", 3))
-    ear_min = max(0, hhmm_to_minutes(str(body.get("earliest", "09:30"))))
-    lat_min = max(ear_min + svc_dur, hhmm_to_minutes(str(body.get("latest", "12:00"))))
+    # Prevent accidental double-booking of the same patient with an overlapping slot or identical request
+    assigned = schedule.assigned_map()
+    norm_name = patient_name.lower()
+    for existing in scenario.requests:
+        if existing.patient_name.strip().lower() != norm_name:
+            continue
+        appt = assigned.get(existing.id)
+        if appt is not None and ear_min < appt.end and appt.start < lat_min and existing.service == svc_name:
+            return _err(
+                f"Double booking blocked: {patient_name} already has {svc_name} "
+                f"from {minutes_to_ampm(appt.start)} to {minutes_to_ampm(appt.end)}.",
+                status_code=409,
+            )
+        if appt is None and existing.service == svc_name and ear_min < existing.latest and existing.earliest < lat_min:
+            return _err(
+                f"Double booking blocked: {patient_name} is already on the waiting list for {svc_name} in that window.",
+                status_code=409,
+            )
 
     new_req = Request(
         id=_next_patient_id(scenario.requests),
@@ -276,13 +333,21 @@ async def api_book_patient(request: HttpRequest) -> JSONResponse:
 
 async def api_cancel_appointment(request: HttpRequest) -> JSONResponse:
     db_path = request.app.state.db_path
-    body = await request.json()
-    req_id = str(body["request_id"])
-    decision = handle_event(
-        db.load_current_scenario(db_path),
-        db.load_schedule(db_path),
-        Event(type="cancel", payload={"request_id": req_id}),
-    )
+    try:
+        body = await request.json()
+        req_id = str(body["request_id"]).strip()
+        if not req_id:
+            return _err("request_id is required.")
+        decision = handle_event(
+            db.load_current_scenario(db_path),
+            db.load_schedule(db_path),
+            Event(type="cancel", payload={"request_id": req_id}),
+        )
+    except KeyError:
+        return _err("request_id is required.")
+    except ValueError as exc:
+        return _err(str(exc), 404)
+
     commit_decision(decision, db_path=db_path)
     payload = build_clinic_payload(db_path)
     payload["saved_message"] = decision.diff_lines[0]
@@ -291,13 +356,23 @@ async def api_cancel_appointment(request: HttpRequest) -> JSONResponse:
 
 async def api_doctor_leave(request: HttpRequest) -> JSONResponse:
     db_path = request.app.state.db_path
-    body = await request.json()
-    from_min = max(0, hhmm_to_minutes(str(body.get("from_hhmm", "13:00"))))
-    decision = handle_event(
-        db.load_current_scenario(db_path),
-        db.load_schedule(db_path),
-        Event(type="doctor_away", payload={"doctor_id": str(body["doctor_id"]), "from_min": from_min}),
-    )
+    try:
+        body = await request.json()
+        doctor_id = str(body["doctor_id"]).strip()
+        from_min = hhmm_to_minutes(str(body.get("from_hhmm", "13:00")))
+        if not (DAY_START <= from_min <= DAY_END):
+            return _err("Unavailable time must be within clinic hours (09:00–17:00).")
+        decision = handle_event(
+            db.load_current_scenario(db_path),
+            db.load_schedule(db_path),
+            Event(type="doctor_away", payload={"doctor_id": doctor_id, "from_min": from_min}),
+        )
+    except KeyError:
+        return _err("doctor_id is required.")
+    except ValueError as exc:
+        status = 404 if "not found" in str(exc).lower() else 400
+        return _err(str(exc), status)
+
     commit_decision(decision, db_path=db_path)
     payload = build_clinic_payload(db_path)
     payload["saved_message"] = f"Reassigned ({decision.strategy}): {decision.diff_lines[0]}"
@@ -327,9 +402,12 @@ async def api_export_ics(request: HttpRequest) -> Response:
 
 
 async def api_lab_compare_solvers(request: HttpRequest) -> JSONResponse:
-    body = await request.json()
-    scen = load_dataset(shift=str(body.get("shift", "full_day")), size=str(body.get("size", "medium")))
-    time_lim = float(body.get("time_limit", 1.5))
+    try:
+        body = await request.json()
+        scen = load_dataset(shift=str(body.get("shift", "full_day")), size=str(body.get("size", "medium")))
+        time_lim = max(0.2, min(10.0, float(body.get("time_limit", 1.5))))
+    except (ValueError, TypeError) as exc:
+        return _err(str(exc), 400)
 
     rows = []
     for label, fn in [
@@ -372,9 +450,14 @@ async def api_lab_compare_solvers(request: HttpRequest) -> JSONResponse:
 
 
 async def api_lab_compare_repair(request: HttpRequest) -> JSONResponse:
-    body = await request.json()
-    scen = load_dataset(shift=str(body.get("shift", "full_day")), size=str(body.get("size", "medium")))
+    try:
+        body = await request.json()
+        scen = load_dataset(shift=str(body.get("shift", "full_day")), size=str(body.get("size", "medium")))
+    except (ValueError, TypeError) as exc:
+        return _err(str(exc), 400)
     initial = solve_cpsat(scen.doctors, scen.requests, time_limit_s=2.0)
+    if not initial.appointments:
+        return _err("No appointments could be scheduled in this dataset to cancel.", 400)
     victim = initial.appointments[0]
     victim_req = next(r for r in scen.requests if r.id == victim.request_id)
     rem_requests = [r for r in scen.requests if r.id != victim.request_id]

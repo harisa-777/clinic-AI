@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from planner.models import Doctor, Request, Schedule
+from planner.models import DAY_END, DAY_START, SLOT_MINUTES, Doctor, Request, Schedule
 
 
 def validate_schedule(
@@ -33,9 +33,21 @@ def validate_schedule(
             violations.append(f"Unknown doctor {appt.doctor_id} on request {appt.request_id}.")
             continue
 
+        if req.duration <= 0:
+            violations.append(f"Invalid duration for {req.id}: {req.duration}.")
         if appt.end - appt.start != req.duration:
             violations.append(
                 f"Duration mismatch for {req.id}: got {appt.end - appt.start}, expected {req.duration}."
+            )
+
+        if appt.start < DAY_START or appt.end > DAY_END:
+            violations.append(
+                f"Clinic hours violation for {req.id}: [{appt.start}, {appt.end}] outside [{DAY_START}, {DAY_END}]."
+            )
+
+        if appt.start % SLOT_MINUTES != 0 or appt.end % SLOT_MINUTES != 0:
+            violations.append(
+                f"Slot alignment violation for {req.id}: [{appt.start}, {appt.end}] not on {SLOT_MINUTES}-min grid."
             )
 
         # H3: skill match
@@ -70,6 +82,9 @@ def validate_schedule(
                     f"Overlap on doctor {doc_id}: {prev_req} [{prev_start}, {prev_end}] "
                     f"overlaps {curr_req} [{curr_start}, {curr_end}]."
                 )
+
+    if len(schedule.waitlist) != len(set(schedule.waitlist)):
+        violations.append("Duplicate request IDs found in waitlist.")
 
     wait_set = set(schedule.waitlist)
     overlap_ids = seen_requests & wait_set

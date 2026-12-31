@@ -39,9 +39,16 @@ def minutes_to_ampm(minutes: int) -> str:
 
 
 def hhmm_to_minutes(hhmm: str) -> int:
-    """Convert HH:MM string into minutes from 09:00."""
-    hours_str, mins_str = hhmm.strip().split(":")
-    return (int(hours_str) * 60 + int(mins_str)) - 9 * 60
+    """Convert HH:MM string (00:00–23:59) into minutes from 09:00."""
+    if not isinstance(hhmm, str) or ":" not in hhmm:
+        raise ValueError(f"Invalid time format '{hhmm}'. Use HH:MM.")
+    parts = hhmm.strip().split(":")
+    if len(parts) != 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        raise ValueError(f"Invalid time format '{hhmm}'. Use HH:MM.")
+    hours, mins = int(parts[0]), int(parts[1])
+    if not (0 <= hours <= 23 and 0 <= mins <= 59):
+        raise ValueError(f"Time out of range '{hhmm}'. Hours must be 00–23 and minutes 00–59.")
+    return (hours * 60 + mins) - 9 * 60
 
 
 @dataclass

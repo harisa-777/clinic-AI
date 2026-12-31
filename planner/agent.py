@@ -76,7 +76,7 @@ def handle_event(
         doc = next((d for d in doctors if d.id == doc_id), None)
         if doc is None:
             raise ValueError(f"Doctor '{doc_id}' not found.")
-        doc.shift_end = min(doc.shift_end, from_min)
+        doc.shift_end = max(doc.shift_start, min(doc.shift_end, from_min))
 
         displaced = {
             a.request_id for a in current_schedule.appointments if a.doctor_id == doc_id and a.end > doc.shift_end

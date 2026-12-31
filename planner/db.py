@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import sqlite3
 from dataclasses import asdict
 from pathlib import Path
+from typing import Iterator
 
 from planner.models import Appointment, Doctor, Event, Request, Scenario, Schedule
 
@@ -62,12 +64,17 @@ CREATE TABLE IF NOT EXISTS events (
 """
 
 
-def connect(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
+@contextmanager
+def connect(db_path: str | Path = DEFAULT_DB_PATH) -> Iterator[sqlite3.Connection]:
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
-    conn.executescript(SCHEMA_SQL)
-    return conn
+    try:
+        conn.executescript(SCHEMA_SQL)
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 
 def _write_scenario_tables(conn: sqlite3.Connection, scenario: Scenario) -> None:

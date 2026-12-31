@@ -51,7 +51,15 @@ async function apiJson(url, method = "GET", body = null) {
   }
   const res = await fetch(url, opts);
   if (!res.ok) {
-    throw new Error((await res.text()) || `Request failed (${res.status})`);
+    let msg = `Request failed (${res.status})`;
+    try {
+      const errData = await res.json();
+      if (errData && errData.error) msg = errData.error;
+    } catch {
+      const txt = await res.text();
+      if (txt) msg = txt;
+    }
+    throw new Error(msg);
   }
   return res.json();
 }
@@ -478,38 +486,50 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("book-patient-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const res = await apiJson("/api/book", "POST", {
-      patient_name: document.getElementById("book-name").value,
-      service_index: Number(document.getElementById("book-service").value),
-      priority: Number(document.getElementById("book-priority").value),
-      earliest: document.getElementById("book-earliest").value,
-      latest: document.getElementById("book-latest").value,
-    });
-    state.clinic = res;
-    document.getElementById("book-name").value = "";
-    bookDialog.close();
-    renderAll();
-    showToast(res.saved_message || "Patient added and saved.");
+    try {
+      const res = await apiJson("/api/book", "POST", {
+        patient_name: document.getElementById("book-name").value,
+        service_index: Number(document.getElementById("book-service").value),
+        priority: Number(document.getElementById("book-priority").value),
+        earliest: document.getElementById("book-earliest").value,
+        latest: document.getElementById("book-latest").value,
+      });
+      state.clinic = res;
+      document.getElementById("book-name").value = "";
+      bookDialog.close();
+      renderAll();
+      showToast(res.saved_message || "Patient added and saved.");
+    } catch (err) {
+      showToast(err.message);
+    }
   });
 
   document.getElementById("main-content").addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-cancel-id]");
     if (!btn) return;
-    const res = await apiJson("/api/cancel", "POST", { request_id: btn.dataset.cancelId });
-    state.clinic = res;
-    renderAll();
-    showToast(res.saved_message || "Patient removed and schedule saved.");
+    try {
+      const res = await apiJson("/api/cancel", "POST", { request_id: btn.dataset.cancelId });
+      state.clinic = res;
+      renderAll();
+      showToast(res.saved_message || "Patient removed and schedule saved.");
+    } catch (err) {
+      showToast(err.message);
+    }
   });
 
   document.getElementById("doctor-leave-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const res = await apiJson("/api/doctor-leave", "POST", {
-      doctor_id: document.getElementById("leave-doctor-select").value,
-      from_hhmm: document.getElementById("leave-time-select").value,
-    });
-    state.clinic = res;
-    renderAll();
-    showToast(res.saved_message || "Affected appointments reassigned and saved.");
+    try {
+      const res = await apiJson("/api/doctor-leave", "POST", {
+        doctor_id: document.getElementById("leave-doctor-select").value,
+        from_hhmm: document.getElementById("leave-time-select").value,
+      });
+      state.clinic = res;
+      renderAll();
+      showToast(res.saved_message || "Affected appointments reassigned and saved.");
+    } catch (err) {
+      showToast(err.message);
+    }
   });
 
   async function triggerUndo() {
